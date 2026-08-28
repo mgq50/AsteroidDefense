@@ -1,1 +1,3 @@
-# CS321-Project
+# CS321 Project: Team 1
+
+Lorem ipsum dolor sit amet...
