@@ -11,10 +11,10 @@ package com.cs321team1.asteroiddefense;
 abstract class Entity {
     protected int xPosition;
     protected int yPosition;
-    protected float speed;
+    protected int speed;
     protected int radius;
 
-    public void move() {
-    }
+    //public void move() {
+    //}
     
 }
