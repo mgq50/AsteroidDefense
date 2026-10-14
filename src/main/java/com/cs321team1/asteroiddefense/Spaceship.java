@@ -105,7 +105,7 @@ public class Spaceship extends Entity{
     }
     public Projectile shootProjectile(){
         long currentRunTime = System.nanoTime();
-        if (currentRunTime - timeSinceLastShot >= 2e8){//check to make certain the cooldown is over (200 ms)
+        if (currentRunTime - timeSinceLastShot >= (1/fireRate)*1e8){//check to make certain the cooldown is over (200 ms)
             Projectile newProjectile = new Projectile(xPosition,yPosition,projectileSpeed,projectileRadius);
             timeSinceLastShot = currentRunTime;
             return newProjectile;

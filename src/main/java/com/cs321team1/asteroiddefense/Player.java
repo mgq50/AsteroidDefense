@@ -12,6 +12,11 @@ public class Player {
     public int lives;
     public int score;
     public char input;
+    //constructor
+    public Player(int numLives, int totalScore){
+        lives = numLives;
+        score = totalScore;
+    }
     // getters and setters
     public void setLives(int numLives){
         lives = numLives;
@@ -26,6 +31,6 @@ public class Player {
         return score;
     }
     public void shoot() {
-        
+        //MySpaceship.shootProjectile();
     }
 }
