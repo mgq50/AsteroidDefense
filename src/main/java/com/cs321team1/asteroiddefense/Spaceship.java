@@ -8,8 +8,8 @@ package com.cs321team1.asteroiddefense;
  * @author mboyer
  */
 //last editor: Micah Alhorn
-//last edit date: 10.13.26
-//edit reason: build class
+//last edit date: 10.14.26
+//edit reason: build out class
 public class Spaceship extends Entity{
     private long timeSinceLastShot;
     private int RightXBound;
