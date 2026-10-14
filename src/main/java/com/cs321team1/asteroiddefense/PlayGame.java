@@ -18,16 +18,7 @@ import javax.swing.*;
 public class PlayGame {
 
     public static void main(String[] args) {
-        JFrame frame = new JFrame("Asteroids");
-        frame.setSize(800,600);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
-        /*
-        SwingUtilities.invokeLater(() -> {
-            PlayGame game = new PlayGame();
-            game.startGame();
-        });*/
+        new GameFrame();
     }
 
     public void startGame() {
