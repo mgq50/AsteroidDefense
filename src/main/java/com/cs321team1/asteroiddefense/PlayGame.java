@@ -10,28 +10,30 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import javax.swing.*;
+
 /**
  *
  * @author mboyer
  */
 public class PlayGame {
 
+    private GamePanel gamePanel;
+    private GameFrame gameFrame;
+
     public static void main(String[] args) {
-        JFrame frame = new JFrame("Asteroids");
-        frame.setSize(800,600);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);//testing opening a window
-        
         SwingUtilities.invokeLater(() -> {
             PlayGame game = new PlayGame();
             game.startGame();
         });
     }
 
+    /**
+     * Starts the game by creating a new GamePanel and GameFrame, and making the frame visible.
+     */
     public void startGame() {
-
+        gamePanel = new GamePanel();
+        gameFrame = new GameFrame(gamePanel);
+        gameFrame.setVisible(true);
     }
 
     public void updateGame() {
