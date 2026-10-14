@@ -3,27 +3,64 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.cs321team1.asteroiddefense;
-
 /**
  *
  * @author mboyer
  */
 //last editor: Micah Alhorn
-//last edit date: 10.9.26
-//edit reason: build class
+//last edit date: 10.14.26
+//edit reason: build out class
 public class Spaceship extends Entity{
-    int RightXBound;
-    int LeftXBound;
+    private long timeSinceLastShot;
+    private int RightXBound;
+    private int LeftXBound;
+    private int fireRate;
+    private int projectileSpeed;
+    private int projectileRadius;
     //constructor
-    public Spaceship(int x, int y, int velocity,int RightXBoundVal,int LeftXBoundVal){
+    public Spaceship(int x, int y, int velocity,int RightXBoundVal,int LeftXBoundVal,int projectileVelocity){
         xPosition = x;
         yPosition = y;
         speed = velocity;
-        radius = 0;
+        radius = 0; // the spaceship doesn't need a radius
         LeftXBound = LeftXBoundVal;
         RightXBound = RightXBoundVal;
+        fireRate = 5;//this many can be shot per second
+        projectileSpeed = projectileVelocity;
+        projectileRadius = 5;//pixels - probably change later
+        timeSinceLastShot = 0;
     }
     // getters and setters
+    public void setprojectileRadius(int radius){
+        projectileRadius = radius;
+    }
+    public int getprojectileRadius(){
+        return projectileRadius;
+    }
+    public void setprojectileSpeed(int speed){
+        projectileSpeed = speed;
+    }
+    public int getprojectileSpeed(){
+        return projectileSpeed;
+    }
+    public void setFireRate(int rate){
+        fireRate = rate;
+    }
+    public int getFireRate(){
+        return fireRate;
+    }
+    public void setLeftXBound(int bound){
+        LeftXBound = bound;
+    }
+    public int getLeftXBound(){
+        return LeftXBound;
+    }
+    public void setRightXBound(int bound){
+        RightXBound = bound;
+    }
+    public int getRightXBound(){
+        return RightXBound;
+    }
     public void setXPosition(int x){
         xPosition = x;
     }
@@ -54,15 +91,25 @@ public class Spaceship extends Entity{
         if (LeftRightBool == true)
         {
             xPosition += speed;
-            if (xPosition >= RightXBound){
+            if (xPosition >= RightXBound){//ensure it is not going off the right edge of the game
                 xPosition = RightXBound;
             }
         }
         else if (LeftRightBool == false){
             xPosition -= speed;
-            if (xPosition <= LeftXBound){
+            if (xPosition <= LeftXBound){//ensure it is not going off the left edge of the game
                 xPosition = LeftXBound;
             }
         }
+        return xPosition;
+    }
+    public Projectile shootProjectile(){
+        long currentRunTime = System.nanoTime();
+        if (currentRunTime - timeSinceLastShot >= (1/fireRate)*1e8){//check to make certain the cooldown is over (200 ms)
+            Projectile newProjectile = new Projectile(xPosition,yPosition,projectileSpeed,projectileRadius);
+            timeSinceLastShot = currentRunTime;
+            return newProjectile;
+        }
+        return null;//on cooldown
     }
 }
