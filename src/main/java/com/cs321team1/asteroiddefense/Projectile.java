@@ -9,7 +9,7 @@ package com.cs321team1.asteroiddefense;
  * @author mboyer
  */
 //last editor: Micah Alhorn
-//last edit date: 10.9.26
+//last edit date: 10.13.26
 //edit reason: build class
 public class Projectile extends Entity{
     //constructor
@@ -44,5 +44,8 @@ public class Projectile extends Entity{
     public int getRadius(){
         return radius;
     }
-    
+    public int move(){
+        yPosition += speed;
+        return yPosition;
+    }
 }

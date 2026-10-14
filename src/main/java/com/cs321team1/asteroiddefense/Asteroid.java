@@ -9,17 +9,26 @@ package com.cs321team1.asteroiddefense;
  * @author mboyer
  */
 //last editor: Micah Alhorn
-//last edit date: 10.9.26
+//last edit date: 10.13.26
 //edit reason: build class
 public class Asteroid extends Entity{
     //constructor
+    private double scoreValue;
     public Asteroid(int x, int y, int velocity,int input_radius){
         xPosition = x;
         yPosition = y;
         speed = velocity;
-        radius = input_radius;        
+        radius = input_radius;
+        calcScore(radius,speed);
+    }
+    private void calcScore(int radius,int speed){
+    //calculate the score for this asteroid
+        scoreValue = speed*speed/radius;
     }
     // getters and setters
+    public double getScore(){
+        return scoreValue;
+    }
     public void setXPosition(int x){
         xPosition = x;
     }
@@ -43,5 +52,9 @@ public class Asteroid extends Entity{
     }
     public int getRadius(){
         return radius;
+    }
+    public int move(){
+        yPosition -= speed;
+        return yPosition;
     }
 }

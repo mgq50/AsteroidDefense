@@ -10,7 +10,7 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-
+import javax.swing.*;
 /**
  *
  * @author mboyer
@@ -18,10 +18,16 @@ import java.io.IOException;
 public class PlayGame {
 
     public static void main(String[] args) {
+        JFrame frame = new JFrame("Asteroids");
+        frame.setSize(800,600);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+        /*
         SwingUtilities.invokeLater(() -> {
             PlayGame game = new PlayGame();
             game.startGame();
-        });
+        });*/
     }
 
     public void startGame() {

@@ -12,7 +12,19 @@ public class Player {
     public int lives;
     public int score;
     public char input;
-    
+    // getters and setters
+    public void setLives(int numLives){
+        lives = numLives;
+    }
+    public int getLives(){
+        return lives;
+    }
+    public void setScore(int totalScore){
+        score = totalScore;
+    }
+    public int getYPosition(){
+        return score;
+    }
     public void shoot() {
         
     }
