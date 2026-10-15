@@ -86,6 +86,8 @@ public class GamePanel extends JPanel {
                 hovering = false;
                 repaint();
             }
+            
+            
         }
 
     });           
@@ -110,27 +112,30 @@ public class GamePanel extends JPanel {
                 getWidth(), getHeight(),
                 this
             );
-        }
+        } 
         
-        //Draw the title
-        if (title != null) {
-            g.drawImage(title, 100, 50, 600, 200, this);
-        }
-        
-        //Start button
-        BufferedImage buttonImage = hovering
-            ? hoveredButton
-            : startButton;
-
-        if (buttonImage != null) {
-            int width = 250;
-            int height = 85;
-            int x = (getWidth() - width) / 2;
-            int y = 400;
-
-            g.drawImage(buttonImage, x, y, width, height, this);
+        if (!gameStarted){
+            if (title != null){
+                g.drawImage(title, 100, 50, 600, 200, this);
             }
-        }
+            
+            BufferedImage buttonImage = hovering ? hoveredButton : startButton;
+            
+            int buttonWidth = 250;
+            int buttonHeight = 85;
+            int buttonX = (getWidth() - buttonWidth) / 2;
+            int buttonY = 400;
+        
+            if (buttonImage != null) {
+                
+            
+                g.drawImage(buttonImage, buttonX, buttonY, buttonWidth, buttonHeight, this);
+                
+            }
+
+        
+     }
     
-    }
+  }
+}
 
