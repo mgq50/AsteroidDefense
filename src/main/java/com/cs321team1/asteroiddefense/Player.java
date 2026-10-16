@@ -5,7 +5,9 @@
 package com.cs321team1.asteroiddefense;
 
 /**
- *
+ * last editor: Micah
+ * edit date: 10.14.26
+ * edit reason: added a starting place for shoot()
  * @author mboyer
  */
 public class Player {
@@ -14,12 +16,12 @@ public class Player {
     public int lives;
     public int score;
     public char input;
-    private Spaceship playerShip;
-    //Constructor
-    public Player(int numLives, int totalScore) {
+    Spaceship mySpaceship;
+    //constructor
+    public Player(int numLives, int totalScore,Spaceship inputSpaceship){
         lives = numLives;
         score = totalScore;
-        playerShip = new Spaceship(1, 1, 1, 1, 1, 1);
+        mySpaceship = inputSpaceship;
     }
     
     // getters and setters
@@ -36,6 +38,6 @@ public class Player {
         return score;
     }
     public void shoot() {
-        //MySpaceship.shootProjectile();
+        mySpaceship.shootProjectile();
     }
 }

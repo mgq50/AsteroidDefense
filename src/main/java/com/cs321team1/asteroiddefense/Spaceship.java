@@ -88,14 +88,14 @@ public class Spaceship extends Entity{
     }
     */
     public int move(boolean LeftRightBool){
-        if (LeftRightBool == true)
+        if (LeftRightBool == true)//going right is true
         {
             xPosition += speed;
             if (xPosition >= RightXBound){//ensure it is not going off the right edge of the game
                 xPosition = RightXBound;
             }
         }
-        else if (LeftRightBool == false){
+        else if (LeftRightBool == false){//left is false
             xPosition -= speed;
             if (xPosition <= LeftXBound){//ensure it is not going off the left edge of the game
                 xPosition = LeftXBound;
@@ -105,7 +105,7 @@ public class Spaceship extends Entity{
     }
     public Projectile shootProjectile(){
         long currentRunTime = System.nanoTime();
-        if (currentRunTime - timeSinceLastShot >= (1/fireRate)*1e8){//check to make certain the cooldown is over (200 ms)
+        if (currentRunTime - timeSinceLastShot >= (1/fireRate)*1e8){//check to make certain the cooldown is over (e.g. 200 ms for a fireRate of 5)
             Projectile newProjectile = new Projectile(xPosition,yPosition,projectileSpeed,projectileRadius);
             timeSinceLastShot = currentRunTime;
             return newProjectile;
