@@ -11,6 +11,8 @@ package com.cs321team1.asteroiddefense;
  * @author mboyer
  */
 public class Player {
+    
+    
     public int lives;
     public int score;
     public char input;
@@ -21,6 +23,7 @@ public class Player {
         score = totalScore;
         mySpaceship = inputSpaceship;
     }
+    
     // getters and setters
     public void setLives(int numLives){
         lives = numLives;
@@ -31,7 +34,7 @@ public class Player {
     public void setScore(int totalScore){
         score = totalScore;
     }
-    public int getYPosition(){
+    public int getScore(){
         return score;
     }
     public void shoot() {
