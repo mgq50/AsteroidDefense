@@ -3,7 +3,6 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.cs321team1.asteroiddefense;
-import java.awt.event.KeyEvent;
 
 /**
  *
@@ -15,12 +14,12 @@ public class Player {
     public int lives;
     public int score;
     public char input;
-    private Spaceship spaceShip;
+    private Spaceship playerShip;
     //Constructor
     public Player(int numLives, int totalScore) {
         lives = numLives;
         score = totalScore;
-        spaceShip = new Spaceship(1, 1, 1, 1, 1, 1);
+        playerShip = new Spaceship(1, 1, 1, 1, 1, 1);
     }
     
     // getters and setters
@@ -33,12 +32,10 @@ public class Player {
     public void setScore(int totalScore){
         score = totalScore;
     }
-    public int getYPosition(){
+    public int getScore(){
         return score;
     }
-    public void shoot(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_SPACE){
-            spaceShip.setXPosition(spaceShip.getXPosition() + 2);
-        }
+    public void shoot() {
+        //MySpaceship.shootProjectile();
     }
 }

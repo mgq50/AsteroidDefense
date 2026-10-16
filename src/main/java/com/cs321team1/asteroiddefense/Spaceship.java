@@ -8,8 +8,8 @@ package com.cs321team1.asteroiddefense;
  * @author mboyer
  */
 //last editor: Micah Alhorn
-//last edit date: 10.13.26
-//edit reason: build class
+//last edit date: 10.14.26
+//edit reason: build out class
 public class Spaceship extends Entity{
     private long timeSinceLastShot;
     private int RightXBound;
@@ -105,7 +105,7 @@ public class Spaceship extends Entity{
     }
     public Projectile shootProjectile(){
         long currentRunTime = System.nanoTime();
-        if (currentRunTime - timeSinceLastShot >= 2e8){//check to make certain the cooldown is over (200 ms)
+        if (currentRunTime - timeSinceLastShot >= (1/fireRate)*1e8){//check to make certain the cooldown is over (200 ms)
             Projectile newProjectile = new Projectile(xPosition,yPosition,projectileSpeed,projectileRadius);
             timeSinceLastShot = currentRunTime;
             return newProjectile;
