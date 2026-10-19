@@ -4,22 +4,50 @@
  */
 package com.cs321team1.asteroiddefense;
 
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
 /**
  *
  * @author mboyer
  */
-public class Player {
+public class Player implements KeyListener {
     
     
     public int lives;
     public int score;
     public char input;
     private Spaceship playerShip;
-    //Constructor
+    
+    @Override
+    public void keyTyped(KeyEvent e) {
+        //Not needed for now
+    }
+    
+    @Override
+    public void keyReleased(KeyEvent e) {
+        //Not needed for now
+    }
+    
+    
+    
+    /*
+    Constructor
+    */
     public Player(int numLives, int totalScore) {
         lives = numLives;
         score = totalScore;
-        playerShip = new Spaceship(1, 1, 1, 1, 1, 1);
+        
+        playerShip = new Spaceship(0, 0, 5, 750, 50, 8);
+    }
+    
+    
+    
+    
+    
+    //set ship position
+    public void setShipPosition(int x, int y) {
+        playerShip.setXPosition(x);
+        playerShip.setYPosition(y);
     }
     
     // getters and setters
@@ -37,5 +65,21 @@ public class Player {
     }
     public void shoot() {
         //MySpaceship.shootProjectile();
+    }
+    
+    //get player ship
+    public Spaceship getPlayerShip() {
+        return playerShip;
+    }
+   
+    @Override
+    public void keyPressed(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_SPACE) {
+           playerShip.shootProjectile();
+        }
+    }
+    
+    public Projectile shootProjectile() {
+        return playerShip.shootProjectile();
     }
 }
