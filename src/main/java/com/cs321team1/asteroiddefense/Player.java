@@ -11,32 +11,36 @@ package com.cs321team1.asteroiddefense;
  * @author mboyer
  */
 public class Player {
-    
-    
+
     public int lives;
     public int score;
     public char input;
     Spaceship mySpaceship;
+
     //constructor
-    public Player(int numLives, int totalScore,Spaceship inputSpaceship){
+    public Player(int numLives, int totalScore, Spaceship inputSpaceship) {
         lives = numLives;
         score = totalScore;
         mySpaceship = inputSpaceship;
     }
-    
+
     // getters and setters
-    public void setLives(int numLives){
+    public void setLives(int numLives) {
         lives = numLives;
     }
-    public int getLives(){
+
+    public int getLives() {
         return lives;
     }
-    public void setScore(int totalScore){
+
+    public void setScore(int totalScore) {
         score = totalScore;
     }
-    public int getScore(){
+
+    public int getScore() {
         return score;
     }
+
     public void shoot() {
         mySpaceship.shootProjectile();
     }

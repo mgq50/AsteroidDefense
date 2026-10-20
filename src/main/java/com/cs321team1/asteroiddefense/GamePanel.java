@@ -4,28 +4,28 @@
  */
 package com.cs321team1.asteroiddefense;
 
-import javax.swing.JPanel;
+import java.awt.Color;
+import java.awt.Graphics;
+import java.awt.event.ActionEvent;
+
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.Objects;
 import javax.imageio.ImageIO;
-import java.awt.Graphics;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
+import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import java.awt.event.ActionEvent;
 
 /**
  *
  * @author mboyer
  */
 public class GamePanel extends JPanel {
-    // GUI and mouse handling
+
     private BufferedImage background;
-    private BufferedImage title;
-    private BufferedImage startButton;
-    private BufferedImage hoveredButton;
+    private boolean paused;
+
 
     // KB handling
     private boolean leftHeld;
@@ -34,63 +34,12 @@ public class GamePanel extends JPanel {
     private boolean dHeld;
     private boolean fireHeld;
 
-    // Mouse handling
-    private boolean hovering = false;
-    private boolean gameStarted = false;
-
-    public GamePanel() {
+    public GamePanel(Runnable onTogglePause) {
+        Objects.requireNonNull(onTogglePause, "onTogglePause");
         try {
             background = ImageIO.read(
-                    getClass().getResource("/images/stars_background.png"));
-            title = ImageIO.read(
-                    getClass().getResource("/images/title.png"));
-            startButton = ImageIO.read(
-                    getClass().getResource("/images/startButton.png"));
-            hoveredButton = ImageIO.read(
-                    getClass().getResource("/images/hoveredButton.png"));
-
-            addMouseMotionListener(new MouseAdapter() {
-                @Override
-                public void mouseMoved(MouseEvent e) {
-                    int buttonWidth = 250;
-                    int buttonHeight = 85;
-                    int buttonX = (getWidth() - buttonWidth) / 2;
-                    int buttonY = 400;
-
-                    hovering = new java.awt.Rectangle(
-                            buttonX, buttonY, buttonWidth, buttonHeight).contains(e.getPoint());
-
-                    repaint();
-                }
-            });
-
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    hovering = false;
-                    repaint();
-                }
-
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    int buttonWidth = 250;
-                    int buttonHeight = 85;
-                    int buttonX = (getWidth() - buttonWidth) / 2;
-                    int buttonY = 400;
-
-                    java.awt.Rectangle buttonBounds = new java.awt.Rectangle(
-                            buttonX,
-                            buttonY,
-                            buttonWidth,
-                            buttonHeight);
-
-                    if (buttonBounds.contains(e.getPoint())) {
-                        gameStarted = true;
-                        hovering = false;
-                        repaint();
-                    }
-                }
-            });
+                getClass().getResource("/images/stars_background.png")
+            );
 
         } catch (IOException | IllegalArgumentException e) {
             e.printStackTrace();
@@ -111,6 +60,9 @@ public class GamePanel extends JPanel {
         // Fire / space
         bindKey("pressed SPACE", "firePressed", () -> fireHeld = true);
         bindKey("released SPACE", "fireReleased", () -> fireHeld = false);
+
+        // Pause
+        bindKey("released ESCAPE", "togglePause", onTogglePause);
     }
 
     @Override
@@ -119,45 +71,42 @@ public class GamePanel extends JPanel {
 
         // Draw the background
         if (background != null) {
-            g.drawImage(
-                    background,
-                    0, 0,
-                    getWidth(), getHeight(),
-                    this);
+            g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
         }
 
-        if (!gameStarted) {
-            if (title != null) {
-                g.drawImage(title, 100, 50, 600, 200, this);
-            }
-
-            BufferedImage buttonImage = hovering ? hoveredButton : startButton;
-
-            int buttonWidth = 250;
-            int buttonHeight = 85;
-            int buttonX = (getWidth() - buttonWidth) / 2;
-            int buttonY = 400;
-
-            if (buttonImage != null) {
-                g.drawImage(
-                        buttonImage,
-                        buttonX, buttonY,
-                        buttonWidth, buttonHeight,
-                        this);
-            }
+        if (paused) {
+            g.setColor(new Color(0, 0, 0, 150));
+            g.fillRect(0, 0, getWidth(), getHeight());
+            g.setColor(Color.WHITE);
+            g.setFont(g.getFont().deriveFont(32f));
+            String message = "Paused";
+            int x = (getWidth() - g.getFontMetrics().stringWidth(message)) / 2;
+            g.drawString(message, x, getHeight() / 2);
         }
+
+
+    }
+
+    public void setPaused(boolean paused) {
+        this.paused = paused;
+        repaint();
     }
 
     private void bindKey(String keystroke, String actionName, Runnable action) {
-        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
-                .put(KeyStroke.getKeyStroke(keystroke), actionName);
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(keystroke),
+            actionName
+        );
 
-        getActionMap().put(actionName, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                action.run();
+        getActionMap().put(
+            actionName,
+            new AbstractAction() {
+                @Override
+                public void actionPerformed(ActionEvent event) {
+                    action.run();
+                }
             }
-        });
+        );
     }
 
     public boolean isLeftHeld() {
@@ -172,8 +121,9 @@ public class GamePanel extends JPanel {
         return fireHeld;
     }
 
+
     /**
-     * Resets the input state, setting all key states to false.
+     * Resets all held gameplay keys.
      */
     public void resetInput() {
         leftHeld = false;
