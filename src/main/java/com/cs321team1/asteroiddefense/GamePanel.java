@@ -256,6 +256,10 @@ public class GamePanel extends JPanel {
             g.drawString("SCORE: " + score, 20, 35);
             
             //Drawing red hearts
+            for (int i = 0; i < player.getLives(); i++) {
+                g.drawImage(red_heart, 20 + (i * 50), 550, 45, 45, this);
+            }
+            
             //Drawing projectiles
             for (Projectile p : projectiles) {
                 if (bullet != null) {
