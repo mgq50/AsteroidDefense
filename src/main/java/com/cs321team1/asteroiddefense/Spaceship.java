@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.cs321team1.asteroiddefense;
+
+import java.util.ArrayList;
+import java.util.List;
 /**
  *
  * @author mboyer
@@ -11,12 +14,14 @@ package com.cs321team1.asteroiddefense;
 //last edit date: 10.14.26
 //edit reason: build out class
 public class Spaceship extends Entity{
+    
     private long timeSinceLastShot;
     private int RightXBound;
     private int LeftXBound;
     private int fireRate;
     private int projectileSpeed;
     private int projectileRadius;
+    
     //constructor
     public Spaceship(int x, int y, int velocity,int RightXBoundVal,int LeftXBoundVal,int projectileVelocity){
         xPosition = x;
@@ -25,7 +30,7 @@ public class Spaceship extends Entity{
         radius = 0; // the spaceship doesn't need a radius
         LeftXBound = LeftXBoundVal;
         RightXBound = RightXBoundVal;
-        fireRate = 5;//this many can be shot per second
+        fireRate = 3;//this many can be shot per second
         projectileSpeed = projectileVelocity;
         projectileRadius = 5;//pixels - probably change later
         timeSinceLastShot = 0;
@@ -105,8 +110,10 @@ public class Spaceship extends Entity{
     }
     public Projectile shootProjectile(){
         long currentRunTime = System.nanoTime();
-        if (currentRunTime - timeSinceLastShot >= (1/fireRate)*1e8){//check to make certain the cooldown is over (e.g. 200 ms for a fireRate of 5)
-            Projectile newProjectile = new Projectile(xPosition,yPosition,projectileSpeed,projectileRadius);
+        long cooldown = 1_000_000_000L / fireRate;
+        if (currentRunTime - timeSinceLastShot >= cooldown){//check to make certain the cooldown is over (200 ms)
+            Projectile newProjectile = new Projectile(xPosition-4,yPosition,projectileSpeed,projectileRadius);
+
             timeSinceLastShot = currentRunTime;
             return newProjectile;
         }

@@ -45,7 +45,7 @@ public class Projectile extends Entity{
         return radius;
     }
     public int move(){
-        yPosition += speed;
+        yPosition -= speed;
         return yPosition;
     }
     public int detectCollision(ArrayList<Asteroid> AsteroidArray){
