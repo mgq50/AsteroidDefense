@@ -54,7 +54,7 @@ public class Asteroid extends Entity{
         return radius;
     }
     public int move(){
-        yPosition -= speed;
+        yPosition += speed;
         return yPosition;
     }
 }
