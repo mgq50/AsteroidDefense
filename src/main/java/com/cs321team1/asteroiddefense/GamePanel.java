@@ -24,6 +24,7 @@ public class GamePanel extends JPanel {
     private static final int SHIP_SIZE = 75;
     private final ArrayList<Projectile> projectiles = new ArrayList<>();
     private final Timer gameTimer;
+    private AsteroidContainer asteroidContainer;
     private Player player = new Player(3, 0);
     private BufferedImage background;
     private BufferedImage ship;
@@ -38,6 +39,7 @@ public class GamePanel extends JPanel {
     private boolean rightHeld;
     private boolean dHeld;
     private boolean fireHeld;
+    private BufferedImage asteroidImage;
 
     public GamePanel(Runnable onTogglePause) {
         Objects.requireNonNull(onTogglePause, "onTogglePause");
@@ -46,6 +48,18 @@ public class GamePanel extends JPanel {
         earth = loadImage("earth.png");
         redHeart = loadImage("red_heart.png");
         bullet = loadImage("bullet.png");
+        asteroidImage = loadImage("asteroid.png");
+        
+        //creating asteroid container
+        asteroidContainer = new AsteroidContainer(
+            2, 
+            5, 
+            20, 
+            780,
+            0,
+            600
+        );
+        
         try (InputStream font = getClass().getResourceAsStream("/fonts/Orbitron-ExtraBold.ttf")) {
             if (font != null) {
                 scoreFont = Font.createFont(Font.TRUETYPE_FONT, font).deriveFont(Font.BOLD, 24f);
@@ -67,6 +81,7 @@ public class GamePanel extends JPanel {
         bindKey("released ESCAPE", "togglePause", onTogglePause);
 
         gameTimer = new Timer(16, event -> updateGame());
+       
     }
 
     private BufferedImage loadImage(String name) {
@@ -85,6 +100,12 @@ public class GamePanel extends JPanel {
         paused = false;
         resetInput();
         projectiles.clear();
+        asteroidContainer.stopSpawning();
+        
+        asteroidContainer = new AsteroidContainer(
+            2, 5, 20, 880, 0, 600
+        );
+        
         player = new Player(3, 0);
         int width = getWidth() > 0 ? getWidth() : 900;
         int height = getHeight() > 0 ? getHeight() : 600;
@@ -97,6 +118,13 @@ public class GamePanel extends JPanel {
     public void setActive(boolean active) {
         this.active = active;
         resetInput();
+        
+        if (active && !paused) {
+            asteroidContainer.startSpawning();         
+        } else {
+            asteroidContainer.stopSpawning();
+        }
+        
         updateTimer();
     }
 
@@ -151,10 +179,14 @@ public class GamePanel extends JPanel {
                 iterator.remove();
             }
         }
+        asteroidContainer.updateAsteroidPositions();
         repaint();
     }
 
     @Override
+    /*
+    DRAWINGGGG
+    */
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         if (background != null) {
@@ -180,6 +212,20 @@ public class GamePanel extends JPanel {
             for (Projectile projectile : projectiles) {
                 g.drawImage(bullet, projectile.getXPosition() - projectile.getRadius(),
                     projectile.getYPosition() - projectile.getRadius(), 20, 20, this);
+            }
+        }
+        
+        if (asteroidImage != null) {
+            for (Asteroid asteroid : asteroidContainer.getAsteroidList()) {
+                int radius = asteroid.getRadius();
+                
+                g.drawImage(
+                        asteroidImage, 
+                        asteroid.getXPosition() - radius,
+                        asteroid.getYPosition() - radius,
+                        radius * 2,
+                        radius * 2,
+                        this);
             }
         }
         if (paused) {
