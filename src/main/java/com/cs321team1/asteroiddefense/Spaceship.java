@@ -4,6 +4,8 @@
  */
 package com.cs321team1.asteroiddefense;
 
+import java.util.ArrayList;
+import java.util.List;
 /**
  *
  * @author mboyer
@@ -11,7 +13,7 @@ package com.cs321team1.asteroiddefense;
 //last editor: Micah Alhorn
 //last edit date: 10.14.26
 //edit reason: build out class
-public class Spaceship extends Entity {
+public class Spaceship extends Entity{
 
     private long timeSinceLastShot;
     private int RightXBound;
@@ -21,91 +23,67 @@ public class Spaceship extends Entity {
     private int projectileRadius;
 
     //constructor
-    public Spaceship(
-        int x,
-        int y,
-        int velocity,
-        int RightXBoundVal,
-        int LeftXBoundVal,
-        int projectileVelocity
-    ) {
+    public Spaceship(int x, int y, int velocity,int RightXBoundVal,int LeftXBoundVal,int projectileVelocity){
         xPosition = x;
         yPosition = y;
         speed = velocity;
         radius = 0; // the spaceship doesn't need a radius
         LeftXBound = LeftXBoundVal;
         RightXBound = RightXBoundVal;
-        fireRate = 5; //this many can be shot per second
+        fireRate = 3;//this many can be shot per second
         projectileSpeed = projectileVelocity;
-        projectileRadius = 5; //pixels - probably change later
+        projectileRadius = 5;//pixels - probably change later
         timeSinceLastShot = 0;
     }
-
     // getters and setters
-    public void setprojectileRadius(int radius) {
+    public void setprojectileRadius(int radius){
         projectileRadius = radius;
     }
-
-    public int getprojectileRadius() {
+    public int getprojectileRadius(){
         return projectileRadius;
     }
-
-    public void setprojectileSpeed(int speed) {
+    public void setprojectileSpeed(int speed){
         projectileSpeed = speed;
     }
-
-    public int getprojectileSpeed() {
+    public int getprojectileSpeed(){
         return projectileSpeed;
     }
-
-    public void setFireRate(int rate) {
+    public void setFireRate(int rate){
         fireRate = rate;
     }
-
-    public int getFireRate() {
+    public int getFireRate(){
         return fireRate;
     }
-
-    public void setLeftXBound(int bound) {
+    public void setLeftXBound(int bound){
         LeftXBound = bound;
     }
-
-    public int getLeftXBound() {
+    public int getLeftXBound(){
         return LeftXBound;
     }
-
-    public void setRightXBound(int bound) {
+    public void setRightXBound(int bound){
         RightXBound = bound;
     }
-
-    public int getRightXBound() {
+    public int getRightXBound(){
         return RightXBound;
     }
-
-    public void setXPosition(int x) {
+    public void setXPosition(int x){
         xPosition = x;
     }
-
-    public int getXPosition() {
+    public int getXPosition(){
         return xPosition;
     }
-
-    public void setYPosition(int y) {
+    public void setYPosition(int y){
         yPosition = y;
     }
-
-    public int getYPosition() {
+    public int getYPosition(){
         return yPosition;
     }
-
-    public void setSpeed(int vel) {
+    public void setSpeed(int vel){
         speed = vel;
     }
-
-    public int getSpeed() {
+    public int getSpeed(){
         return speed;
     }
-
     /* don't need for Spaceship class
     public void setRadius(int r){
         radius = r;
@@ -114,39 +92,31 @@ public class Spaceship extends Entity {
         return radius;
     }
     */
-    public int move(boolean LeftRightBool) {
-        if (
-            LeftRightBool == true //going right is true
-        ) {
+    public int move(boolean LeftRightBool){
+        if (LeftRightBool == true)//going right is true
+        {
             xPosition += speed;
-            if (xPosition >= RightXBound) {
-                //ensure it is not going off the right edge of the game
+            if (xPosition >= RightXBound){//ensure it is not going off the right edge of the game
                 xPosition = RightXBound;
             }
-        } else if (LeftRightBool == false) {
-            //left is false
+        }
+        else if (LeftRightBool == false){//left is false
             xPosition -= speed;
-            if (xPosition <= LeftXBound) {
-                //ensure it is not going off the left edge of the game
+            if (xPosition <= LeftXBound){//ensure it is not going off the left edge of the game
                 xPosition = LeftXBound;
             }
         }
         return xPosition;
     }
-
-    public Projectile shootProjectile() {
+    public Projectile shootProjectile(){
         long currentRunTime = System.nanoTime();
-        if (currentRunTime - timeSinceLastShot >= (1 / fireRate) * 1e8) {
-            //check to make certain the cooldown is over (e.g. 200 ms for a fireRate of 5)
-            Projectile newProjectile = new Projectile(
-                xPosition,
-                yPosition,
-                projectileSpeed,
-                projectileRadius
-            );
+        long cooldown = 1_000_000_000L / fireRate;
+        if (currentRunTime - timeSinceLastShot >= cooldown){//check to make certain the cooldown is over (200 ms)
+            Projectile newProjectile = new Projectile(xPosition-4,yPosition,projectileSpeed,projectileRadius);
+
             timeSinceLastShot = currentRunTime;
             return newProjectile;
         }
-        return null; //on cooldown
+        return null;//on cooldown
     }
 }

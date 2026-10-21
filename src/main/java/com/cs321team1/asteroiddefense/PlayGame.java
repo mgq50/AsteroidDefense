@@ -91,9 +91,14 @@ public class PlayGame {
             }
         }
 
-        // Update the game state and reset input
+        GameState previousState = this.gameState;
+        if (requestedState == GameState.PLAYING
+            && previousState != GameState.PLAYING && previousState != GameState.PAUSED) {
+            gamePanel.startNewGame();
+        }
         this.gameState = requestedState;
-        gamePanel.resetInput();
+        gamePanel.setPaused(requestedState == GameState.PAUSED);
+        gamePanel.setActive(requestedState == GameState.PLAYING || requestedState == GameState.PAUSED);
 
         // Update the display based on the new state
         switch (requestedState) {
@@ -102,7 +107,6 @@ public class PlayGame {
                 break;
             case PLAYING:
             case PAUSED:
-                gamePanel.setPaused(requestedState == GameState.PAUSED);
                 cardLayout.show(containerPanel, "PLAYING");
                 break;
             case GAME_OVER:
