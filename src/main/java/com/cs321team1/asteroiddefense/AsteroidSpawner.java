@@ -29,7 +29,13 @@ public class AsteroidSpawner {
     }
     public Asteroid spawnAsteroid(){
         int randomRadius = getRandomBtwnVals(minRadius,maxRadius);
-        int randomXPosition = getRandomBtwnVals(LeftXBound,RightXBound);
+        int randomXPosition = 0;
+        while (true){
+            randomXPosition = getRandomBtwnVals(LeftXBound,RightXBound);
+            if (randomXPosition - randomRadius > LeftXBound && randomXPosition + randomRadius < RightXBound){
+                break;
+            }//if the asteroid is clipping the outside of the screen, re-roll for a new X position
+        }
         int randomSpeed = getRandomBtwnVals(minSpeed,maxSpeed);
         Asteroid myAsteroid = new Asteroid(randomXPosition, YTopOfScreen, randomSpeed,randomRadius);
         return myAsteroid;

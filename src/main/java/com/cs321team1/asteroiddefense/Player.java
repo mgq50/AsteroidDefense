@@ -7,7 +7,9 @@ package com.cs321team1.asteroiddefense;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 /**
- *
+ * last editor: Micah
+ * edit date: 10.14.26
+ * edit reason: added a starting place for shoot()
  * @author mboyer
  */
 public class Player implements KeyListener {
@@ -16,20 +18,8 @@ public class Player implements KeyListener {
     public int lives;
     public int score;
     public char input;
+    
     private Spaceship playerShip;
-    
-    @Override
-    public void keyTyped(KeyEvent e) {
-        //Not needed for now
-    }
-    
-    @Override
-    public void keyReleased(KeyEvent e) {
-        //Not needed for now
-    }
-    
-    
-    
     /*
     Constructor
     */
@@ -39,16 +29,12 @@ public class Player implements KeyListener {
         
         playerShip = new Spaceship(400, 512, 5, 762, 37, 8);
     }
-    
-    
-    
-    
-    
+
     //set ship position
     public void setShipPosition(int x, int y) {
         playerShip.setXPosition(x);
         playerShip.setYPosition(y);
-    }
+    }  
     
     // getters and setters
     public void setLives(int numLives){
@@ -64,7 +50,7 @@ public class Player implements KeyListener {
         return score;
     }
     public void shoot() {
-        //MySpaceship.shootProjectile();
+        playerShip.shootProjectile();
     }
     
     //get player ship
@@ -81,5 +67,15 @@ public class Player implements KeyListener {
     
     public Projectile shootProjectile() {
         return playerShip.shootProjectile();
+    }
+    
+    @Override
+    public void keyReleased(KeyEvent e) {
+        //Not needed here
+    }
+    
+    @Override
+    public void keyTyped(KeyEvent e) {
+        //Not needed here
     }
 }
