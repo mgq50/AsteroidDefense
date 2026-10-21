@@ -9,18 +9,17 @@ import java.util.concurrent.TimeUnit;
  */
 
 /**
- *
+ * 10.21.26 -> added stopSpawning()
  * @author Micah
  */
 public class AsteroidContainer {
-    double AsteroidSpawnRate = .75;
-    boolean spawningStarted = false;
+    private double AsteroidSpawnRate = .75;
+    private boolean spawningStarted = false;
     int minSpeed, maxSpeed;// probably can delete
     int LeftXBound;
     int RightXBound;
     int YTopOfScreen;
     int YBottomOfScreen;
-    long startSpawningTime;
     
     int minRadius = 5, maxRadius = 20;//CHANGE THIS LINE TO CHANGE THE SIZE OF ASTEROIDS
     private ScheduledExecutorService spawnTimer;
@@ -39,15 +38,17 @@ public class AsteroidContainer {
     public void addAsteroid(){
         Asteroid newAsteroid;
         int failureCounter = 0;
-        while (failureCounter < 5){
+        while (failureCounter < 15){//15 is the number of allowed failures to make an asteroid before it gets skipped
             newAsteroid = spawner.spawnAsteroid();
             boolean success = ensureNoAsteroidClipping(newAsteroid);
             if (success == true){
+                //System.out.println("Spawning asteroid at " + System.nanoTime()/(1_000_000_000L));
                 asteroidList.add(newAsteroid);
-                break;
+                return;
             }
             failureCounter++;
         }
+        //System.out.println("Failed Spawning asteroid at " + System.nanoTime()/(1_000_000_000L));
     }
     public ArrayList<Projectile> checkAndDeleteCollisions(ArrayList<Projectile> projectileList){
         int collisionIdx;
@@ -70,18 +71,23 @@ public class AsteroidContainer {
             return;
         }
         spawningStarted = true;
-        startSpawningTime = System.nanoTime();
         long spawningInterval = (long) ((1.0/AsteroidSpawnRate)*1_000_000_000L);
         spawnTimer = Executors.newSingleThreadScheduledExecutor();
         spawnTimer.scheduleAtFixedRate(
             () -> {
                 addAsteroid();
-                startSpawningTime = System.nanoTime();
             },
             spawningInterval,
             spawningInterval,
             TimeUnit.NANOSECONDS
         );
+    }
+    public void stopSpawning(){
+        if (spawnTimer != null){
+            spawnTimer.shutdownNow();
+            spawningStarted = false;
+            spawnTimer = null;
+        }
     }
     private boolean ensureNoAsteroidClipping(Asteroid newAsteroid){
         int xPosition = newAsteroid.getXPosition();
@@ -99,5 +105,13 @@ public class AsteroidContainer {
             }
         }
         return true;// return true if the new asteroid doesn't clip any other asteroid
+    }
+    public boolean[] updateAsteroidPositions(){
+        boolean[] hitPlanet = new boolean[asteroidList.size()];
+        for(int idx = 0; idx < asteroidList.size();idx++){
+            asteroidList.get(idx).move();
+            hitPlanet[idx] = asteroidList.get(idx).getYPosition() <= YBottomOfScreen;
+        }
+        return hitPlanet;
     }
 }
