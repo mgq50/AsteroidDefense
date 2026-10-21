@@ -165,7 +165,15 @@ public class GamePanel extends JPanel {
                         projectiles.add(p);
                     }
                 }
-                
+                if (gameStarted) {
+                    if (leftHeld) {
+                        player.getPlayerShip().move(false);
+                    }
+                    
+                    if (rightHeld) {
+                        player.getPlayerShip().move(true);
+                    }
+                }
                 //update projectile positions
                 Iterator<Projectile> iterator = projectiles.iterator();
 
@@ -224,29 +232,24 @@ public class GamePanel extends JPanel {
             }
         } else {
             //Game screen: draw earth
-            int yVal = (int) (getHeight() * 0.85);
+            int yValue = (int) (getHeight() * 0.85);
             
             if (earth != null) {
-                g.drawImage(earth, -90, yVal, 1000, 400, this);
+                g.drawImage(earth, -90, yValue, 1000, 400, this);
             }
             
             //Game screen: draw ship
-            int xVal = (int) (getWidth() * 0.45);
+            Spaceship playerShip = player.getPlayerShip();
             
-            player.setShipPosition(xVal + 33, 475 + 37);
+            int shipWidth = 75;
+            int shipHeight = 75;
             
-            if (ship != null) {
-                g.drawImage(ship, xVal, 475, 75, 75, this);
+            int xVal = playerShip.getXPosition() - shipWidth / 2;
+            int yVal = playerShip.getYPosition() - shipHeight / 2;
+            
+            if (ship != null){
+                g.drawImage(ship, xVal, yVal, shipWidth, shipHeight, this);
             }
-            
-            //Game screen: draw hearts
-            if (red_heart != null) {
-                for (int i = 0; i < 3; i++) {
-                    int x = 20 + (i * 50);
-                    int y = 540;
-                    
-                    g.drawImage(red_heart, x, y, 40, 40, this);
-                }
             
             //Drawing the score tracker
             g.setFont(scoreFont);
@@ -271,7 +274,7 @@ public class GamePanel extends JPanel {
                 }
             }
                 
-            }
+            
         }
     }
 
@@ -309,6 +312,4 @@ public class GamePanel extends JPanel {
         dHeld = false;
         fireHeld = false;
     }
-    
-    
 }

@@ -37,7 +37,7 @@ public class Player implements KeyListener {
         lives = numLives;
         score = totalScore;
         
-        playerShip = new Spaceship(0, 0, 5, 750, 50, 8);
+        playerShip = new Spaceship(400, 512, 5, 762, 37, 8);
     }
     
     

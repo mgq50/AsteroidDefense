@@ -14,12 +14,14 @@ import java.util.List;
 //last edit date: 10.14.26
 //edit reason: build out class
 public class Spaceship extends Entity{
+    
     private long timeSinceLastShot;
     private int RightXBound;
     private int LeftXBound;
     private int fireRate;
     private int projectileSpeed;
     private int projectileRadius;
+    
     //constructor
     public Spaceship(int x, int y, int velocity,int RightXBoundVal,int LeftXBoundVal,int projectileVelocity){
         xPosition = x;
@@ -28,7 +30,7 @@ public class Spaceship extends Entity{
         radius = 0; // the spaceship doesn't need a radius
         LeftXBound = LeftXBoundVal;
         RightXBound = RightXBoundVal;
-        fireRate = 5;//this many can be shot per second
+        fireRate = 3;//this many can be shot per second
         projectileSpeed = projectileVelocity;
         projectileRadius = 5;//pixels - probably change later
         timeSinceLastShot = 0;
@@ -110,7 +112,7 @@ public class Spaceship extends Entity{
         long currentRunTime = System.nanoTime();
         long cooldown = 1_000_000_000L / fireRate;
         if (currentRunTime - timeSinceLastShot >= cooldown){//check to make certain the cooldown is over (200 ms)
-            Projectile newProjectile = new Projectile(xPosition,yPosition,projectileSpeed,projectileRadius);
+            Projectile newProjectile = new Projectile(xPosition-4,yPosition,projectileSpeed,projectileRadius);
             timeSinceLastShot = currentRunTime;
             return newProjectile;
         }
