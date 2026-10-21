@@ -111,6 +111,8 @@ public class AsteroidContainer {
         for(int idx = 0; idx < asteroidList.size();idx++){
             asteroidList.get(idx).move();
             hitPlanet[idx] = asteroidList.get(idx).getYPosition() <= YBottomOfScreen;
+            //if the asteroid hit the bottom of the game screen, then it is true
+            //if all are false, the game continues.
         }
         return hitPlanet;
     }
