@@ -14,14 +14,14 @@ import java.util.List;
 //last edit date: 10.14.26
 //edit reason: build out class
 public class Spaceship extends Entity{
-    
+
     private long timeSinceLastShot;
     private int RightXBound;
     private int LeftXBound;
     private int fireRate;
     private int projectileSpeed;
     private int projectileRadius;
-    
+
     //constructor
     public Spaceship(int x, int y, int velocity,int RightXBoundVal,int LeftXBoundVal,int projectileVelocity){
         xPosition = x;
