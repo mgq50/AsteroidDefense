@@ -255,6 +255,7 @@ public class GamePanel extends JPanel {
             g.setColor(Color.WHITE);
             g.drawString("SCORE: " + score, 20, 35);
             
+            //Drawing red hearts
             //Drawing projectiles
             for (Projectile p : projectiles) {
                 if (bullet != null) {
