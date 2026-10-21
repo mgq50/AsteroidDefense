@@ -13,7 +13,6 @@ import java.util.concurrent.TimeUnit;
  * @author Micah
  */
 public class AsteroidContainer {
-    private double AsteroidSpawnRate = .75;
     private double AsteroidSpawnRate = .68;
     private boolean spawningStarted = false;
     int minSpeed, maxSpeed;// probably can delete
@@ -22,7 +21,6 @@ public class AsteroidContainer {
     int YTopOfScreen;
     int YBottomOfScreen;
 
-    int minRadius = 5, maxRadius = 20;//CHANGE THIS LINE TO CHANGE THE SIZE OF ASTEROIDS
     int minRadius = 15, maxRadius = 40;//CHANGE THIS LINE TO CHANGE THE SIZE OF ASTEROIDS
     private ScheduledExecutorService spawnTimer;
     private final AsteroidSpawner spawner;
