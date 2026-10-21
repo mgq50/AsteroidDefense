@@ -56,6 +56,7 @@ public class AsteroidContainer {
         for(int projectileIdx = 0; projectileIdx < projectileList.size(); projectileIdx++){
             collisionIdx = projectileList.get(projectileIdx).detectCollision(asteroidList);
             if (collisionIdx != -1){
+                // FIX: update the score before removing
                 asteroidList.remove(collisionIdx);
                 Projectile2DeleteIdxs.add(projectileIdx);
             }
