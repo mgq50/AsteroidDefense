@@ -17,7 +17,7 @@ public class Projectile extends Entity{
         xPosition = x;
         yPosition = y;
         speed = velocity;
-        radius = input_radius;        
+        radius = input_radius;
     }
     // getters and setters
     public void setXPosition(int x){
@@ -56,7 +56,7 @@ public class Projectile extends Entity{
             dx = xPosition - AsteroidArray.get(AsteroidIdx).getXPosition();
             dy = yPosition - AsteroidArray.get(AsteroidIdx).getYPosition();
             totalD = Math.sqrt(dx*dx+dy*dy);
-            
+
             if (totalD <= radius + AsteroidArray.get(AsteroidIdx).getRadius()){
             //if the total distance between the projectile and any asteroid is less than the sum of their radii, it is a collision
                 return AsteroidIdx;//return the index

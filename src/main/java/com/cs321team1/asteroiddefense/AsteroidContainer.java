@@ -20,7 +20,7 @@ public class AsteroidContainer {
     int RightXBound;
     int YTopOfScreen;
     int YBottomOfScreen;
-    
+
     int minRadius = 5, maxRadius = 20;//CHANGE THIS LINE TO CHANGE THE SIZE OF ASTEROIDS
     private ScheduledExecutorService spawnTimer;
     private final AsteroidSpawner spawner;
@@ -99,7 +99,7 @@ public class AsteroidContainer {
             dx = xPosition - asteroidList.get(asteroidIdx).getXPosition();
             dy = yPosition - asteroidList.get(asteroidIdx).getYPosition();
             totalD = Math.sqrt(dx*dx+dy*dy);
-            
+
             if (totalD <= radius + asteroidList.get(asteroidIdx).getRadius()){
             //if the total distance between the new asteroid and any other asteroid is less than the sum of their radii, it clips and should be redone
                 return false;//return false if the new asteroid position fails
