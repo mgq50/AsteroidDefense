@@ -51,22 +51,34 @@ public class AsteroidContainer {
         }
         //System.out.println("Failed Spawning asteroid at " + System.nanoTime()/(1_000_000_000L));
     }
-    public ArrayList<Projectile> checkAndDeleteCollisions(ArrayList<Projectile> projectileList){
+    
+    public ArrayList<Projectile> checkAndDeleteCollisions(ArrayList<Projectile> projectileList, Player player){
         int collisionIdx;
+        
         ArrayList<Integer> Projectile2DeleteIdxs = new ArrayList<>();
+        
         for(int projectileIdx = 0; projectileIdx < projectileList.size(); projectileIdx++){
             collisionIdx = projectileList.get(projectileIdx).detectCollision(asteroidList);
             if (collisionIdx != -1){
-                // FIX: update the score before removing
-                asteroidList.remove(collisionIdx);
-                Projectile2DeleteIdxs.add(projectileIdx);
+                Asteroid asteroid = asteroidList.get(collisionIdx);
+                
+                if (!asteroid.isExploded()){
+                    int points = (int) asteroid.getScore();
+                    
+                    player.setScore(player.getScore() + points);
+                    
+                    asteroid.explode();
+                    Projectile2DeleteIdxs.add(projectileIdx);
+                }
             }
         }
         for (int idx = Projectile2DeleteIdxs.size()-1; idx >= 0; idx--){
             projectileList.remove((int) Projectile2DeleteIdxs.get(idx));
         }
+        asteroidList.removeIf(Asteroid::shouldBeRemoved);
         return projectileList;
     }
+    
     public void startSpawning(){
         if (spawningStarted == true){
             System.out.println("WARNING: called startSpawning() twice.");
@@ -116,12 +128,21 @@ public class AsteroidContainer {
 
         while (iterator.hasNext()) {
             Asteroid asteroid = iterator.next();
-            asteroid.move();
-
-            if (asteroid.getYPosition() >= YBottomOfScreen) {
+            if (asteroid.shouldBeRemoved()){
                 iterator.remove();
-                hits++;
+                continue;
             }
+            
+            if (!asteroid.isExploded()){
+                asteroid.move();
+                
+                if (asteroid.getYPosition() >= YBottomOfScreen) {
+                    iterator.remove();
+                    hits++;
+                }
+            }
+
+            
     }
 
     return hits;

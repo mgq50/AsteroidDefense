@@ -40,6 +40,7 @@ public class GamePanel extends JPanel {
     private boolean dHeld;
     private boolean fireHeld;
     private BufferedImage asteroidImage;
+    private BufferedImage explodedAsteroidImage;
     private BufferedImage greyHeart;
     private final Runnable onGameOver;
 
@@ -53,6 +54,7 @@ public class GamePanel extends JPanel {
         bullet = loadImage("bullet.png");
         asteroidImage = loadImage("asteroid.png");
         greyHeart = loadImage("grey_heart.png");
+        explodedAsteroidImage = loadImage("exploded_asteroid.png");
         this.onGameOver = onGameOver;
         
         //creating asteroid container
@@ -108,7 +110,7 @@ public class GamePanel extends JPanel {
         asteroidContainer.stopSpawning();
         
         asteroidContainer = new AsteroidContainer(
-            2, 5, 20, 880, 0, 600
+            2, 4, 20, 880, 0, 600
         );
         
         player = new Player(5, 0);
@@ -176,7 +178,9 @@ public class GamePanel extends JPanel {
                 projectiles.add(projectile);
             }
         }
+        
         Iterator<Projectile> iterator = projectiles.iterator();
+        
         while (iterator.hasNext()) {
             Projectile projectile = iterator.next();
             projectile.move();
@@ -184,6 +188,8 @@ public class GamePanel extends JPanel {
                 iterator.remove();
             }
         }
+        
+        asteroidContainer.checkAndDeleteCollisions(projectiles, player);
         int hits = asteroidContainer.updateAsteroidPositions();
         
         if (hits > 0) {
@@ -255,13 +261,20 @@ public class GamePanel extends JPanel {
             for (Asteroid asteroid : asteroidContainer.getAsteroidList()) {
                 int radius = asteroid.getRadius();
                 
-                g.drawImage(
-                        asteroidImage, 
+                BufferedImage image = asteroid.isExploded()
+                        ? explodedAsteroidImage
+                        : asteroidImage;
+                       
+                if (image != null) {
+                    g.drawImage(
+                        image,
                         asteroid.getXPosition() - radius,
                         asteroid.getYPosition() - radius,
                         radius * 2,
                         radius * 2,
-                        this);
+                        this
+                    );
+                }
             }
         }
         if (paused) {
