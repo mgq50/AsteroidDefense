@@ -3,6 +3,7 @@ import java.util.ArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.Iterator;
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
@@ -13,7 +14,7 @@ import java.util.concurrent.TimeUnit;
  * @author Micah
  */
 public class AsteroidContainer {
-    private double AsteroidSpawnRate = .68;
+    private double AsteroidSpawnRate = .65;
     private boolean spawningStarted = false;
     int minSpeed, maxSpeed;// probably can delete
     int LeftXBound;
@@ -21,7 +22,7 @@ public class AsteroidContainer {
     int YTopOfScreen;
     int YBottomOfScreen;
 
-    int minRadius = 15, maxRadius = 40;//CHANGE THIS LINE TO CHANGE THE SIZE OF ASTEROIDS
+    int minRadius = 20, maxRadius = 50;//CHANGE THIS LINE TO CHANGE THE SIZE OF ASTEROIDS
     private ScheduledExecutorService spawnTimer;
     private final AsteroidSpawner spawner;
     private final ArrayList<Asteroid> asteroidList = new ArrayList<>();
@@ -107,18 +108,28 @@ public class AsteroidContainer {
         }
         return true;// return true if the new asteroid doesn't clip any other asteroid
     }
-    public boolean[] updateAsteroidPositions(){
-        boolean[] hitPlanet = new boolean[asteroidList.size()];
-        for(int idx = 0; idx < asteroidList.size();idx++){
-            asteroidList.get(idx).move();
-            hitPlanet[idx] = asteroidList.get(idx).getYPosition() >= YBottomOfScreen;
-            //if the asteroid hit the bottom of the game screen, then it is true
-            //if all are false, the game continues.
-        }
-        return hitPlanet;
+    public synchronized int updateAsteroidPositions(){
+        
+        int hits = 0;
+
+        Iterator<Asteroid> iterator = asteroidList.iterator();
+
+        while (iterator.hasNext()) {
+            Asteroid asteroid = iterator.next();
+            asteroid.move();
+
+            if (asteroid.getYPosition() >= YBottomOfScreen) {
+                iterator.remove();
+                hits++;
+            }
     }
+
+    return hits;
+}
     
-    public ArrayList<Asteroid> getAsteroidList() {
-        return asteroidList;
+    
+    public synchronized ArrayList<Asteroid> getAsteroidList() {
+        return new ArrayList<Asteroid>(asteroidList);
     }
+
 }

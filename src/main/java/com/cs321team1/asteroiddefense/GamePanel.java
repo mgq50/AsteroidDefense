@@ -25,7 +25,7 @@ public class GamePanel extends JPanel {
     private final ArrayList<Projectile> projectiles = new ArrayList<>();
     private final Timer gameTimer;
     private AsteroidContainer asteroidContainer;
-    private Player player = new Player(3, 0);
+    private Player player = new Player(5, 0);
     private BufferedImage background;
     private BufferedImage ship;
     private BufferedImage earth;
@@ -40,8 +40,11 @@ public class GamePanel extends JPanel {
     private boolean dHeld;
     private boolean fireHeld;
     private BufferedImage asteroidImage;
+    private BufferedImage greyHeart;
+    private final Runnable onGameOver;
 
-    public GamePanel(Runnable onTogglePause) {
+    public GamePanel(Runnable onTogglePause, Runnable onGameOver) {
+        Objects.requireNonNull(onGameOver, "onGameOver");
         Objects.requireNonNull(onTogglePause, "onTogglePause");
         background = loadImage("stars_background.png");
         ship = loadImage("ship.png");
@@ -49,6 +52,8 @@ public class GamePanel extends JPanel {
         redHeart = loadImage("red_heart.png");
         bullet = loadImage("bullet.png");
         asteroidImage = loadImage("asteroid.png");
+        greyHeart = loadImage("grey_heart.png");
+        this.onGameOver = onGameOver;
         
         //creating asteroid container
         asteroidContainer = new AsteroidContainer(
@@ -106,7 +111,7 @@ public class GamePanel extends JPanel {
             2, 5, 20, 880, 0, 600
         );
         
-        player = new Player(3, 0);
+        player = new Player(5, 0);
         int width = getWidth() > 0 ? getWidth() : 900;
         int height = getHeight() > 0 ? getHeight() : 600;
         player.setShipPosition(width / 2, (int) (height * 0.85));
@@ -179,7 +184,20 @@ public class GamePanel extends JPanel {
                 iterator.remove();
             }
         }
-        asteroidContainer.updateAsteroidPositions();
+        int hits = asteroidContainer.updateAsteroidPositions();
+        
+        if (hits > 0) {
+            player.setLives(Math.max(0, player.getLives() - hits));
+            
+            if (player.getLives() == 0) {
+                active = false;
+                gameTimer.stop();
+                asteroidContainer.stopSpawning();
+                resetInput();
+                onGameOver.run();
+                return;
+            }
+        }
         repaint();
     }
 
@@ -203,11 +221,29 @@ public class GamePanel extends JPanel {
         g.setFont(scoreFont);
         g.setColor(Color.WHITE);
         g.drawString("SCORE: " + player.getScore(), 20, 35);
-        if (redHeart != null) {
-            for (int i = 0; i < player.getLives(); i++) {
-                g.drawImage(redHeart, 20 + i * 50, getHeight() - 50, 45, 45, this);
+        
+        //drawing hearts
+        for (int i = 0; i < 5; i++) {
+            BufferedImage heartImage;
+            
+            if (i < player.getLives()) {
+                heartImage = redHeart;
+            } else {
+                heartImage = greyHeart;
+            }
+            
+            if (heartImage != null) {
+                g.drawImage(
+                    heartImage,
+                    20 + i * 50,
+                    getHeight() - 50,
+                    45, 
+                    45, 
+                    this
+                );
             }
         }
+        
         if (bullet != null) {
             for (Projectile projectile : projectiles) {
                 g.drawImage(bullet, projectile.getXPosition() - projectile.getRadius(),

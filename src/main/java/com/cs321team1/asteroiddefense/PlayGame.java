@@ -45,7 +45,12 @@ public class PlayGame {
 
         // Make new panels with call
         menuPanel = new MenuPanel(() -> setState(GameState.PLAYING));
-        gamePanel = new GamePanel(() -> setState(GameState.PAUSED));
+        
+        gamePanel = new GamePanel(
+            () -> setState(GameState.PAUSED),
+            () -> setState(GameState.GAME_OVER)
+        );
+        
         gameFrame.addWindowFocusListener(new WindowAdapter() {
             @Override
             public void windowLostFocus(WindowEvent event) {
