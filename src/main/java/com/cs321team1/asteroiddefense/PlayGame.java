@@ -115,6 +115,7 @@ public class PlayGame {
                 cardLayout.show(containerPanel, "PLAYING");
                 break;
             case GAME_OVER:
+                gameOverPanel.setScore(gamePanel.getScore());
                 cardLayout.show(containerPanel, "GAME_OVER");
                 break;
         }

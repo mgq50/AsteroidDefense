@@ -318,4 +318,8 @@ public class GamePanel extends JPanel {
         dHeld = false;
         fireHeld = false;
     }
+    
+    public int getScore() {
+        return player.getScore();
+    }
 }
