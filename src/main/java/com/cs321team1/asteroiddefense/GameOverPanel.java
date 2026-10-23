@@ -70,6 +70,15 @@ public class GameOverPanel extends JPanel {
             getClass().getResource("/images/hovered_NewGame_button.png")
         );
         
+        //Load leaderboard button images
+        ImageIcon leaderboardIcon = new ImageIcon(
+            getClass().getResource("/images/LB_button.png")
+        );
+        
+        ImageIcon hoveredLeaderboardIcon = new ImageIcon(
+            getClass().getResource("/images/hovered_LB_button.png")
+        );
+        
         //create new game button
         JButton newGameButton = new JButton();
         
@@ -100,6 +109,35 @@ public class GameOverPanel extends JPanel {
         buttonGbc.insets = new Insets(25, 0, 0, 0);
         
         add(newGameButton, buttonGbc);
+        
+        //create leaderboard button
+        JButton leaderboardButton = new JButton();
+        
+        //set normal and hover images
+        leaderboardButton.setIcon(new ImageIcon(
+            leaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH))); 
+        
+        leaderboardButton.setRolloverIcon(new ImageIcon(
+            leaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH)));
+        
+        leaderboardButton.setRolloverEnabled(true);
+        
+        //remove default swing button appearance
+        leaderboardButton.setBorderPainted(false);
+        leaderboardButton.setFocusPainted(false);
+        leaderboardButton.setContentAreaFilled(false);
+        leaderboardButton.setOpaque(false);
+        leaderboardButton.setMargin(new Insets(0, 0, 0, 0));
+        
+        leaderboardButton.getAccessibleContext().setAccessibleName("Leaderboard");
+        
+        //position it below New Game
+        GridBagConstraints leaderboardGbc = new GridBagConstraints();
+        leaderboardGbc.gridx = 0;
+        leaderboardGbc.gridy = 3;
+        leaderboardGbc.insets = new Insets(15, 0, 0, 0);
+        
+        add(leaderboardButton, leaderboardGbc);
     }
 
     public void setScore(int score){
