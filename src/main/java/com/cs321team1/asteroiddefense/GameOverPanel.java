@@ -8,12 +8,14 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.FontFormatException;
 import java.io.InputStream;
+import java.net.URL;
 
 public class GameOverPanel extends JPanel {
 
     private BufferedImage background;
     private JLabel scoreLabel;
     private Font gameOverFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
+    
     
     public GameOverPanel(Runnable onNewGame) {
         Objects.requireNonNull(onNewGame, "onNewGame");
@@ -58,6 +60,46 @@ public class GameOverPanel extends JPanel {
         scoreGbc.gridy = 1;
         scoreGbc.insets = new Insets(15, 0, 0, 0);
         add(scoreLabel, scoreGbc);
+        
+        //Load new game button images
+        ImageIcon newGameIcon = new ImageIcon(
+            getClass().getResource("/images/NewGame_button.png")
+        );
+        
+        ImageIcon hoveredNewGameIcon = new ImageIcon(
+            getClass().getResource("/images/hovered_NewGame_button.png")
+        );
+        
+        //create new game button
+        JButton newGameButton = new JButton();
+        
+        //set the button images
+        newGameButton.setIcon(new ImageIcon(
+            newGameIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH)
+        ));
+        
+        newGameButton.setRolloverIcon(new ImageIcon(
+            hoveredNewGameIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH)
+        ));
+        
+        //remove default swing button appearance
+        newGameButton.setBorderPainted(false);
+        newGameButton.setFocusPainted(false);
+        newGameButton.setContentAreaFilled(false);
+        newGameButton.setOpaque(false);
+        newGameButton.setMargin(new Insets(0, 0, 0, 0));
+        
+        
+        //return to the menu when clicked
+        newGameButton.addActionListener(event -> onNewGame.run());
+        
+        //position the button below the score
+        GridBagConstraints buttonGbc = new GridBagConstraints();
+        buttonGbc.gridx = 0;
+        buttonGbc.gridy = 2;
+        buttonGbc.insets = new Insets(25, 0, 0, 0);
+        
+        add(newGameButton, buttonGbc);
     }
 
     public void setScore(int score){

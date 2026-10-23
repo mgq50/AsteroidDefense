@@ -224,6 +224,8 @@ public class GamePanel extends JPanel {
             g.drawImage(ship, playerShip.getXPosition() - SHIP_SIZE / 2,
                 playerShip.getYPosition() - SHIP_SIZE / 2, SHIP_SIZE, SHIP_SIZE, this);
         }
+        
+        //score tracker
         g.setFont(scoreFont);
         g.setColor(Color.WHITE);
         g.drawString("SCORE: " + player.getScore(), 20, 35);
