@@ -12,7 +12,10 @@ package com.cs321team1.asteroiddefense;
 //last edit date: 10.14.26
 //edit reason: build out class
 public class Asteroid extends Entity {
-
+    private boolean exploded = false;
+    private long explosionStartTime;
+    private static final long EXPLOSION_DURATION = 1000;
+    
     //constructor
     private double scoreValue;
 
@@ -22,11 +25,28 @@ public class Asteroid extends Entity {
         speed = velocity;
         radius = input_radius;
         calcScore(radius, speed);
+        
+        
+    }
+    
+    public void explode() {
+        if (!exploded) {
+            exploded = true;
+            explosionStartTime = System.currentTimeMillis();
+        }
+    }
+    
+    public boolean isExploded() {
+        return exploded;
+    }
+    
+    public boolean shouldBeRemoved() {
+        return exploded && System.currentTimeMillis() - explosionStartTime >= EXPLOSION_DURATION;
     }
 
     private void calcScore(int radius, int speed) {
         //calculate the score for this asteroid
-        scoreValue = (speed * speed) / radius;
+        scoreValue = 1000 / radius;
     }
 
     // getters and setters
@@ -67,7 +87,9 @@ public class Asteroid extends Entity {
     }
     
     public int move(){
-        yPosition += speed;
+        if (!exploded) {
+            yPosition += speed;
+        }
         return yPosition;
     }
 }
