@@ -15,10 +15,14 @@ public class GameOverPanel extends JPanel {
     private BufferedImage background;
     private JLabel scoreLabel;
     private Font gameOverFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
+    private final Runnable onLeaderboard;
     
     
-    public GameOverPanel(Runnable onNewGame) {
+    public GameOverPanel(Runnable onNewGame, Runnable onLeaderboard) {
         Objects.requireNonNull(onNewGame, "onNewGame");
+        this.onLeaderboard = Objects.requireNonNull(
+            onLeaderboard, "onLeaderboard"
+        );
 
         // Load assets safely
         try {
@@ -118,7 +122,7 @@ public class GameOverPanel extends JPanel {
             leaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH))); 
         
         leaderboardButton.setRolloverIcon(new ImageIcon(
-            leaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH)));
+            hoveredLeaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH)));
         
         leaderboardButton.setRolloverEnabled(true);
         
@@ -136,6 +140,8 @@ public class GameOverPanel extends JPanel {
         leaderboardGbc.gridx = 0;
         leaderboardGbc.gridy = 3;
         leaderboardGbc.insets = new Insets(15, 0, 0, 0);
+        
+        leaderboardButton.addActionListener(event -> onLeaderboard.run());
         
         add(leaderboardButton, leaderboardGbc);
     }

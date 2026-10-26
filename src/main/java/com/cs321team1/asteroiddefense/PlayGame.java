@@ -26,6 +26,8 @@ public class PlayGame {
     private MenuPanel menuPanel;
     private GameOverPanel gameOverPanel;
     public GameState gameState;
+    private String username = "Player";
+    private LeaderboardPanel leaderboardPanel;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -42,9 +44,20 @@ public class PlayGame {
         cardLayout = new CardLayout();
         containerPanel = new JPanel(cardLayout);
         containerPanel.setPreferredSize(new Dimension(900, 600));
+        leaderboardPanel = new LeaderboardPanel(
+            () -> setState(GameState.GAME_OVER)
+        );
 
         // Make new panels with call
-        menuPanel = new MenuPanel(() -> setState(GameState.PLAYING));
+        menuPanel = new MenuPanel(() -> {
+            String enteredUsername = menuPanel.getUsername();
+            
+            if (!enteredUsername.isEmpty()) {
+                username = enteredUsername;
+            }
+            
+            setState(GameState.PLAYING);
+        });
         
         gamePanel = new GamePanel(
             () -> setState(GameState.PAUSED),
@@ -57,12 +70,13 @@ public class PlayGame {
                 gamePanel.resetInput();
             }
         });
-        gameOverPanel = new GameOverPanel(() -> setState(GameState.MENU));
+        gameOverPanel = new GameOverPanel(() -> setState(GameState.MENU), () -> setState(GameState.LEADERBOARD));
 
         // Add panels to main panel
         containerPanel.add(menuPanel, "MENU");
         containerPanel.add(gamePanel, "PLAYING");
         containerPanel.add(gameOverPanel, "GAME_OVER");
+        containerPanel.add(leaderboardPanel, "LEADERBOARD");
 
         // Add main panel to frame
         gameFrame.setContentPane(containerPanel);
@@ -115,8 +129,15 @@ public class PlayGame {
                 cardLayout.show(containerPanel, "PLAYING");
                 break;
             case GAME_OVER:
+                if (previousState != GameState.GAME_OVER) {
+                    appendScoreToFile(gamePanel.getScore());
+                }
+                
                 gameOverPanel.setScore(gamePanel.getScore());
                 cardLayout.show(containerPanel, "GAME_OVER");
+                break;
+            case LEADERBOARD:
+                cardLayout.show(containerPanel, "LEADERBOARD");
                 break;
         }
     }
@@ -129,34 +150,24 @@ public class PlayGame {
      *         otherwise.
      */
     public boolean compareScore(int score) {
-        // Count for how many lines there are
-        int count = 0;
         int highestScore = 0;
         String line;
-
-        // Set up reader to count
-        try (
-            BufferedReader reader = new BufferedReader(
-                new FileReader("leaderboard.txt")
-            )
-        ) {
-            // While the next line is not empty, continue reading and counting lines
+        
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader("leaderboard.txt"))) {
             while ((line = reader.readLine()) != null) {
-                count++;
-
-                // Parse the score from the line and update the highest score
-                int savedScore = Integer.parseInt(line);
+                String[] parts = line.split(",", 2);
+                
+                String scoreText = parts.length == 2 ? parts[1].trim() : parts[0].trim();
+                int savedScore = Integer.parseInt(scoreText);
+                
                 highestScore = Math.max(highestScore, savedScore);
             }
-
-            // Return true if there is no other score to beat, or if we did beat a high
-            // score.
-            return count == 0 || score > highestScore;
-
-            // Contingency plan...!
+            
+            return score > highestScore;
         } catch (FileNotFoundException e) {
             return true;
-        } catch (IOException e) {
+        } catch (IOException | NumberFormatException e) {
             e.printStackTrace();
             return false;
         }
@@ -169,9 +180,13 @@ public class PlayGame {
      */
     public void appendScoreToFile(int score) {
         try (FileWriter leaderboard = new FileWriter("leaderboard.txt", true)) {
-            leaderboard.write(Integer.toString(score) + System.lineSeparator());
+            leaderboard.write(username + "," + score + "\n");
         } catch (IOException e) {
             e.printStackTrace();
-        }
     }
-}
+    }
+    public String getUsername() {
+        return username;
+    }
+    }
+

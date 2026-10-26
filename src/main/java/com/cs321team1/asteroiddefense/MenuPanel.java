@@ -12,6 +12,21 @@ import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.JLabel;
+import java.awt.Color;
+import java.awt.GridBagLayout;
+import java.awt.GridBagConstraints;
+import java.awt.Font;
+import java.awt.FontFormatException;
+import java.io.InputStream;
+import java.io.IOException;
+import java.awt.Dimension;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.Box;
+import java.awt.Component;
+
 
 public class MenuPanel extends JPanel {
 
@@ -19,6 +34,8 @@ public class MenuPanel extends JPanel {
     private BufferedImage title;
     private BufferedImage startButton;
     private BufferedImage hoveredButton;
+    private JTextField usernameField;
+    private Font menuFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
 
     public MenuPanel(Runnable onStartGame) {
         Objects.requireNonNull(onStartGame, "onStartGame");
@@ -28,19 +45,72 @@ public class MenuPanel extends JPanel {
             background = ImageIO.read(
                 getClass().getResource("/images/stars_background.png")
             );
-            title = ImageIO.read(getClass().getResource("/images/title.png"));
+            title = ImageIO.read(getClass().getResource("/images/titlee.png"));
             startButton = ImageIO.read(
                 getClass().getResource("/images/startButton.png")
             );
             hoveredButton = ImageIO.read(
                 getClass().getResource("/images/hoveredButton.png")
             );
+            try(InputStream font = getClass().getResourceAsStream("/fonts/Orbitron-ExtraBold.ttf")) {
+                if (font != null) {
+                    menuFont = Font.createFont(Font.TRUETYPE_FONT, font).deriveFont(24f);
+                }
+            } catch (FontFormatException | IOException e) {
+                e.printStackTrace();
+            }
         } catch (IOException | IllegalArgumentException e) {
             e.printStackTrace();
         }
 
         // Setting new layout and putting button in it
         setLayout(new GridBagLayout());
+        
+        //Username label
+        JLabel usernameLabel = new JLabel("ENTER USERNAME");
+        usernameLabel.setForeground(Color.WHITE);
+        usernameLabel.setFont(menuFont.deriveFont(20f));
+        
+        usernameField = new JTextField("Player", 15);
+        
+        usernameField.setFont(menuFont.deriveFont(22f));
+        usernameField.setForeground(Color.WHITE);
+        usernameField.setBackground(new Color(20, 30, 45));
+        usernameField.setCaretColor(Color.WHITE);
+        usernameField.setHorizontalAlignment(JTextField.CENTER);
+        usernameField.setPreferredSize(new Dimension(280, 42));
+        usernameField.setMaximumSize(new Dimension(280, 42));
+        usernameField.setMinimumSize(new Dimension(280, 42));
+        usernameField.setBorder(BorderFactory.createLineBorder(Color.CYAN, 2));
+        
+        //Place username controls above the start button
+        JPanel usernamePanel = new JPanel();
+        usernamePanel.setLayout(new BoxLayout(usernamePanel, BoxLayout.Y_AXIS));
+        usernamePanel.setOpaque(false);
+        
+        //center the username label
+        usernameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        usernamePanel.add(usernameLabel);
+        
+        //add spacing between the label and text box
+        usernamePanel.add(Box.createVerticalStrut(10));
+        
+        //center the text field
+        usernameField.setAlignmentX(Component.CENTER_ALIGNMENT);
+        usernamePanel.add(usernameField);
+        
+        //position the entire username section
+        GridBagConstraints usernamePanelGbc = new GridBagConstraints();
+        usernamePanelGbc.gridx = 0;
+        usernamePanelGbc.gridy = 0;
+        usernamePanelGbc.weightx = 1.0;
+        usernamePanelGbc.weighty = 1.0;
+        usernamePanelGbc.anchor = GridBagConstraints.CENTER;
+        usernamePanelGbc.insets = new Insets(265, 0, 0, 0);
+        
+        add(usernamePanel, usernamePanelGbc);
+            
+        
 
         JButton start = new JButton("Start");
 
@@ -77,10 +147,12 @@ public class MenuPanel extends JPanel {
 
         // Layout stuff
         GridBagConstraints constraints = new GridBagConstraints();
+        constraints.gridx = 0;
+        constraints.gridy = 1;
         constraints.weightx = 1.0;
         constraints.weighty = 1.0;
         constraints.anchor = GridBagConstraints.SOUTH;
-        constraints.insets = new Insets(0, 0, 115, 0);
+        constraints.insets = new Insets(0, 0, 90, 0);
 
         // Add to the panel
         add(start, constraints);
@@ -97,7 +169,10 @@ public class MenuPanel extends JPanel {
 
         if (title != null) {
             // Paint the title
-            g.drawImage(title, 100, 50, 600, 200, this);
+            g.drawImage(title, 150, 50, 600, 200, this);
         }
     }
+    public String getUsername() {
+            return usernameField.getText().trim();
+        }
 }
