@@ -95,7 +95,8 @@ public class AsteroidContainer {
      *
      * @param projectileList projectiles to check and modify in place
      * @param player player whose score is updated for asteroid hits
-     * @return the same projectile list, after collided projectiles are removed
+     * @return the same projectile list, with projectiles that newly exploded
+     *     an asteroid removed
      */
     public ArrayList<Projectile> processProjectileCollisions(
         final ArrayList<Projectile> projectileList,
