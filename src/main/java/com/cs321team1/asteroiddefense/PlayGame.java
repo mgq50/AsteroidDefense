@@ -55,11 +55,9 @@ public class PlayGame {
 
     /**
      * Checks the score against the leaderboard in {@code leaderboard.txt} in
-     * the working directory. An empty file accepts any score. For a nonempty
-     * file, the score must exceed both zero and every saved score. Returns true
-     * if opening the file throws {@link FileNotFoundException}, including when
-     * the file is missing or cannot be opened. Other I/O failures are logged
-     * and return false.
+     * the working directory. An empty or missing file accepts any score. For
+     * a nonempty file, the score must exceed both zero and every saved score.
+     * An I/O failure other than a missing file is logged and returns false.
      *
      * @param score score to compare
      * @return whether the score qualifies under these rules
