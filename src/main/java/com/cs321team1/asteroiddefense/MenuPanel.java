@@ -13,6 +13,10 @@ import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 
+/**
+ * Displays the main menu with a background, title, and start button.
+ * {@link PlayGame} supplies the action that starts gameplay.
+ */
 public class MenuPanel extends JPanel {
 
     private BufferedImage background;
@@ -20,7 +24,14 @@ public class MenuPanel extends JPanel {
     private BufferedImage startButton;
     private BufferedImage hoveredButton;
 
-    public MenuPanel(Runnable onStartGame) {
+    /**
+     * Creates the menu, loads its images, and connects the start button.
+     * The button retains its text if its images are unavailable.
+     *
+     * @param onStartGame action invoked when the start button is pressed
+     * @throws NullPointerException if {@code onStartGame} is {@code null}
+     */
+    public MenuPanel(final Runnable onStartGame) {
         Objects.requireNonNull(onStartGame, "onStartGame");
 
         // Getting asset files
@@ -42,7 +53,7 @@ public class MenuPanel extends JPanel {
         // Setting new layout and putting button in it
         setLayout(new GridBagLayout());
 
-        JButton start = new JButton("Start");
+        final JButton start = new JButton("Start");
 
         // If we found the images for the button
         if (startButton != null && hoveredButton != null) {
@@ -76,7 +87,7 @@ public class MenuPanel extends JPanel {
         start.addActionListener(event -> onStartGame.run());
 
         // Layout stuff
-        GridBagConstraints constraints = new GridBagConstraints();
+        final GridBagConstraints constraints = new GridBagConstraints();
         constraints.weightx = 1.0;
         constraints.weighty = 1.0;
         constraints.anchor = GridBagConstraints.SOUTH;
@@ -86,8 +97,13 @@ public class MenuPanel extends JPanel {
         add(start, constraints);
     }
 
+    /**
+     * Draws the background and title images when available.
+     *
+     * @param g graphics context supplied by Swing
+     */
     @Override
-    protected void paintComponent(Graphics g) {
+    protected void paintComponent(final Graphics g) {
         super.paintComponent(g);
 
         if (background != null) {
