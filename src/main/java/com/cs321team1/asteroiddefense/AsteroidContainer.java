@@ -27,14 +27,16 @@ public class AsteroidContainer {
     private final ArrayList<Asteroid> asteroidList = new ArrayList<>();
 
     /**
-     * Creates a container and configures its asteroid spawner.
+     * Creates a container with asteroid radii from 20 through 50, inclusive.
+     * Configuration is not validated here. The range and placement requirements
+     * documented by {@link AsteroidSpawner} must hold for spawning to complete.
      *
-     * @param minVelocity minimum asteroid speed
-     * @param maxVelocity maximum asteroid speed
-     * @param LXBND left horizontal spawning bound
-     * @param RXBND right horizontal spawning bound
-     * @param topScreenY vertical spawning position
-     * @param bottomScreenY vertical position at which an asteroid counts as a hit
+     * @param minVelocity minimum asteroid speed, inclusive
+     * @param maxVelocity maximum asteroid speed, inclusive
+     * @param LXBND exclusive left bound for an asteroid's horizontal edge
+     * @param RXBND exclusive right bound for an asteroid's horizontal edge
+     * @param topScreenY initial vertical position of an asteroid's center
+     * @param bottomScreenY inclusive center-y threshold for counting a hit after movement
      */
     public AsteroidContainer(
         final int minVelocity,
@@ -62,8 +64,10 @@ public class AsteroidContainer {
     }
 
     /**
-     * Attempts to spawn and add a non-overlapping asteroid, giving up after
-     * 15 unsuccessful attempts.
+     * Tries up to 15 candidate placements, adding at most one asteroid that
+     * neither overlaps nor touches an existing asteroid. Returns without adding
+     * one if all candidates are rejected. This limit does not bound the retries
+     * used to generate each candidate's horizontal position.
      */
     public void addAsteroid() {
         Asteroid newAsteroid;
@@ -89,13 +93,14 @@ public class AsteroidContainer {
     }
 
     /**
-     * Processes projectile collisions, awarding points and exploding newly hit
-     * asteroids. Removes the projectiles that caused those explosions and any
-     * asteroids whose explosion delay has elapsed.
+     * Checks each projectile against its first overlapping or touching asteroid,
+     * including exploded asteroids. Awards points and removes the projectile only
+     * if that collision newly explodes the asteroid. Removes expired exploded
+     * asteroids after processing all projectiles.
      *
      * @param projectileList projectiles to check and modify in place
      * @param player player whose score is updated for asteroid hits
-     * @return the same projectile list, after collided projectiles are removed
+     * @return the supplied list, with projectiles that newly exploded an asteroid removed
      */
     public ArrayList<Projectile> processProjectileCollisions(
         final ArrayList<Projectile> projectileList,
@@ -157,8 +162,9 @@ public class AsteroidContainer {
     }
 
     /**
-     * Stops the spawning schedule if one is active. Spawning can be restarted
-     * with {@link #startSpawning()}.
+     * Requests immediate shutdown of the spawning schedule if one is active.
+     * Does not wait for an executing spawn attempt to finish or clear existing
+     * asteroids. Spawning can be restarted with {@link #startSpawning()}.
      */
     public void stopSpawning() {
         if (spawnTimer != null) {
@@ -169,10 +175,11 @@ public class AsteroidContainer {
     }
 
     /**
-     * Moves unexploded asteroids, removes those that reach the bottom, and
-     * removes exploded asteroids whose explosion delay has elapsed.
+     * Moves each unexploded asteroid once, then removes and counts those whose
+     * center y-coordinate is at least the bottom threshold. Radius does not affect
+     * this check. Also removes exploded asteroids whose removal delay has elapsed.
      *
-     * @return the number of unexploded asteroids that reached the bottom
+     * @return the number of unexploded asteroids removed at the bottom threshold
      */
     public synchronized int updateAsteroidPositions() {
         int hits = 0;

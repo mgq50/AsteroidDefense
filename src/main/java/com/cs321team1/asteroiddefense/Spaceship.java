@@ -94,10 +94,11 @@ public class Spaceship extends Entity {
     }
     */
     /**
-     * Moves horizontally by the ship's speed, clamping to the bound in the
-     * chosen direction.
+     * Adds speed to x and caps it at the right bound, or subtracts speed and
+     * floors it at the left bound. These correspond to right and left movement
+     * when speed is nonnegative.
      *
-     * @param LeftRightBool {@code true} to move right, {@code false} to move left
+     * @param LeftRightBool {@code true} to add speed, {@code false} to subtract it
      * @return the resulting horizontal position
      */
     public int move(final boolean LeftRightBool) {
@@ -121,9 +122,10 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * Sets the firing rate used to calculate the cooldown for future shots.
+     * Stores the firing rate without validation. A positive rate gives a
+     * meaningful cooldown, and zero causes subsequent shooting to throw.
      *
-     * @param rate shots per second, which must not be zero
+     * @param rate shots per second used to calculate future cooldowns
      */
     public void setFireRate(final int rate) {
         fireRate = rate;
@@ -166,7 +168,9 @@ public class Spaceship extends Entity {
 
     /**
      * Creates a projectile at the ship's vertical position and four units left
-     * of its horizontal position if the firing cooldown has elapsed.
+     * of its horizontal position if the firing cooldown has elapsed. Cooldown
+     * uses monotonic elapsed time and the current firing rate, and continues
+     * while gameplay is paused. Only a successful shot restarts the cooldown.
      *
      * @return a new projectile, or {@code null} if the ship is on cooldown
      * @throws ArithmeticException if the firing rate is zero

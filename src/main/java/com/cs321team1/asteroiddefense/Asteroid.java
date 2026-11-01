@@ -131,7 +131,9 @@ public class Asteroid extends Entity {
     }
 
     /**
-     * Checks whether one second has elapsed since the asteroid exploded.
+     * Checks whether wall-clock timestamps indicate at least one second has
+     * elapsed since the first explosion. The delay continues while gameplay is
+     * paused. Reports eligibility only, leaving removal to the container.
      *
      * @return {@code true} when the exploded asteroid is ready for removal
      */
