@@ -28,6 +28,7 @@ public class PlayGame {
     public GameState gameState;
     private String username = "Player";
     private LeaderboardPanel leaderboardPanel;
+    private boolean scoreSavedForCurrentGame = false;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -113,6 +114,7 @@ public class PlayGame {
         GameState previousState = this.gameState;
         if (requestedState == GameState.PLAYING
             && previousState != GameState.PLAYING && previousState != GameState.PAUSED) {
+            scoreSavedForCurrentGame = false;
             gamePanel.startNewGame();
         }
         this.gameState = requestedState;
@@ -131,12 +133,14 @@ public class PlayGame {
             case GAME_OVER:
                 if (previousState != GameState.GAME_OVER) {
                     appendScoreToFile(gamePanel.getScore());
+                    scoreSavedForCurrentGame = true;
                 }
                 
                 gameOverPanel.setScore(gamePanel.getScore());
                 cardLayout.show(containerPanel, "GAME_OVER");
                 break;
             case LEADERBOARD:
+                leaderboardPanel.refreshLeaderboard();
                 cardLayout.show(containerPanel, "LEADERBOARD");
                 break;
         }

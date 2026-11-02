@@ -26,6 +26,8 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.Box;
 import java.awt.Component;
+import java.io.FileWriter;
+import javax.swing.JOptionPane;
 
 
 public class MenuPanel extends JPanel {
@@ -156,6 +158,60 @@ public class MenuPanel extends JPanel {
 
         // Add to the panel
         add(start, constraints);
+        
+        //Create reset leaderboard button
+        JButton resetLeaderboardButton = new JButton("Reset Leaderboard");
+        
+        resetLeaderboardButton.setFont(menuFont.deriveFont(14f));
+        resetLeaderboardButton.setForeground(Color.BLACK);
+        resetLeaderboardButton.setBackground(new Color(95, 175, 220));
+        resetLeaderboardButton.setBorder(
+            BorderFactory.createLineBorder(new Color(20, 110, 180), 2)
+        );
+        
+        resetLeaderboardButton.setFocusPainted(false);
+        resetLeaderboardButton.setContentAreaFilled(true);
+        resetLeaderboardButton.setOpaque(true);
+        resetLeaderboardButton.setMargin(new Insets(6, 12, 6, 12));
+        
+        //position in the top right corner
+        GridBagConstraints resetGbc = new GridBagConstraints();
+        resetGbc.gridx = 0;
+        resetGbc.gridy = 0;
+        resetGbc.weightx = 1.0;
+        resetGbc.weighty = 1.0;
+        resetGbc.anchor = GridBagConstraints.NORTHEAST;
+        resetGbc.insets = new Insets(15, 0, 0, 15);
+        
+        add(resetLeaderboardButton, resetGbc);
+        
+        //clear the leaderboard when clicked
+        resetLeaderboardButton.addActionListener(evennt -> {
+            int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to erase all leaderboard scores?",
+                "Reset Leaderboard",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+            );
+            
+            if (choice == JOptionPane.YES_OPTION) {
+                try (FileWriter writer = new FileWriter("leaderboard.txt", false)) {
+                    writer.write("");
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Leaderboard has been reset."
+                    );
+                } catch (IOException e) {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Could not reset the leaderboard: " + e.getMessage(),
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+        });
     }
 
     @Override

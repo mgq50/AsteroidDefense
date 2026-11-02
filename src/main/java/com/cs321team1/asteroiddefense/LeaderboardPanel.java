@@ -36,6 +36,7 @@ public class LeaderboardPanel extends JPanel {
     private java.awt.image.BufferedImage background;
     private Font leaderboardFont = new Font(Font.SANS_SERIF, Font.BOLD, 20);
     private final Runnable onBack;
+    private DefaultTableModel model;
     
     public LeaderboardPanel(Runnable onBack) {
         this.onBack = onBack;
@@ -68,7 +69,7 @@ public class LeaderboardPanel extends JPanel {
             
             String[] columns = {"RANK", "USERNAME", "SCORE"};
             
-            DefaultTableModel model = new DefaultTableModel(columns, 0) {
+            model = new DefaultTableModel(columns, 0) {
                 @Override
                 public boolean isCellEditable(int row, int column) {
                     return false;
@@ -118,6 +119,20 @@ public class LeaderboardPanel extends JPanel {
             add(backButton, gbc);
         }
         
+        public void refreshLeaderboard() {
+            model.setRowCount(0);
+            
+            List<String[]> scores = loadScores();
+            
+            for (int i = 0; i < Math.min(10, scores.size()); i++) {
+                String[] entry = scores.get(i);
+                
+                model.addRow(new Object[]{
+                    i + 1, entry[0], entry[1]
+                });
+            }
+        }
+    
         private List<String[]> loadScores() {
             List<String[]> scores = new ArrayList<>();
             
