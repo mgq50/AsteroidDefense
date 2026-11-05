@@ -18,7 +18,11 @@ import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
 
-/** Gameplay card; PlayGame owns navigation and the game state. */
+/**
+ * Displays and updates a gameplay round, including player input, projectiles,
+ * asteroids, score, and lives. {@link PlayGame} owns screen navigation and
+ * controls when this panel is active or paused.
+ */
 public class GamePanel extends JPanel {
 
     private static final int SHIP_SIZE = 75;
@@ -26,11 +30,11 @@ public class GamePanel extends JPanel {
     private final Timer gameTimer;
     private AsteroidContainer asteroidContainer;
     private Player player = new Player(5, 0);
-    private BufferedImage background;
-    private BufferedImage ship;
-    private BufferedImage earth;
-    private BufferedImage redHeart;
-    private BufferedImage bullet;
+    private final BufferedImage background;
+    private final BufferedImage ship;
+    private final BufferedImage earth;
+    private final BufferedImage redHeart;
+    private final BufferedImage bullet;
     private Font scoreFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
     private boolean active;
     private boolean paused;
@@ -39,12 +43,20 @@ public class GamePanel extends JPanel {
     private boolean rightHeld;
     private boolean dHeld;
     private boolean fireHeld;
-    private BufferedImage asteroidImage;
-    private BufferedImage explodedAsteroidImage;
-    private BufferedImage greyHeart;
+    private final BufferedImage asteroidImage;
+    private final BufferedImage explodedAsteroidImage;
+    private final BufferedImage greyHeart;
     private final Runnable onGameOver;
 
-    public GamePanel(Runnable onTogglePause, Runnable onGameOver) {
+    /**
+     * Creates the gameplay panel, loads its assets, and binds its controls.
+     * Updates do not begin until the panel is made active.
+     *
+     * @param onTogglePause action invoked when Escape is released
+     * @param onGameOver action invoked when the player loses all lives
+     * @throws NullPointerException if either action is {@code null}
+     */
+    public GamePanel(final Runnable onTogglePause, final Runnable onGameOver) {
         Objects.requireNonNull(onGameOver, "onGameOver");
         Objects.requireNonNull(onTogglePause, "onTogglePause");
         background = loadImage("stars_background.png");
@@ -56,20 +68,20 @@ public class GamePanel extends JPanel {
         greyHeart = loadImage("grey_heart.png");
         explodedAsteroidImage = loadImage("exploded_asteroid.png");
         this.onGameOver = onGameOver;
-        
+
         //creating asteroid container
-        asteroidContainer = new AsteroidContainer(
-            2, 
-            5, 
-            20, 
-            780,
-            0,
-            600
-        );
-        
-        try (InputStream font = getClass().getResourceAsStream("/fonts/Orbitron-ExtraBold.ttf")) {
+        asteroidContainer = new AsteroidContainer(2, 5, 20, 780, 0, 600);
+
+        try (
+            InputStream font = getClass().getResourceAsStream(
+                "/fonts/Orbitron-ExtraBold.ttf"
+            )
+        ) {
             if (font != null) {
-                scoreFont = Font.createFont(Font.TRUETYPE_FONT, font).deriveFont(Font.BOLD, 24f);
+                scoreFont = Font.createFont(
+                    Font.TRUETYPE_FONT,
+                    font
+                ).deriveFont(Font.BOLD, 24f);
             }
         } catch (FontFormatException | IOException e) {
             e.printStackTrace();
@@ -88,19 +100,73 @@ public class GamePanel extends JPanel {
         bindKey("released ESCAPE", "togglePause", onTogglePause);
 
         gameTimer = new Timer(16, event -> updateGame());
-       
     }
 
-    private BufferedImage loadImage(String name) {
-        try {
-            return ImageIO.read(getClass().getResource("/images/" + name));
-        } catch (IOException | IllegalArgumentException e) {
-            e.printStackTrace();
-            return null;
+    /** @return the current player's score */
+    public int getScore() {
+        return player.getScore();
+    }
+
+    /** @return whether the fire key is held */
+    public boolean isFireHeld() {
+        return fireHeld;
+    }
+
+    /** @return whether the left arrow or A key is held */
+    public boolean isLeftHeld() {
+        return leftHeld || aHeld;
+    }
+
+    /** @return whether the right arrow or D key is held */
+    public boolean isRightHeld() {
+        return rightHeld || dHeld;
+    }
+
+    /** Resets all held gameplay keys on screen changes and focus loss. */
+    public void resetInput() {
+        leftHeld = false;
+        aHeld = false;
+        rightHeld = false;
+        dHeld = false;
+        fireHeld = false;
+    }
+
+    /**
+     * Sets whether the gameplay card is active, clears held input, and updates
+     * the spawning schedule and game timer according to the paused state.
+     *
+     * @param active whether the gameplay card is active
+     */
+    public void setActive(final boolean active) {
+        this.active = active;
+        resetInput();
+
+        if (active && !paused) {
+            asteroidContainer.startSpawning();
+        } else {
+            asteroidContainer.stopSpawning();
         }
+
+        updateTimer();
     }
 
-    /** Resets a round without starting updates until the gameplay card is active. */
+    /**
+     * Sets the paused state, clears held input, updates the game timer, and
+     * repaints the panel. The spawning schedule is updated by {@link #setActive}.
+     *
+     * @param paused whether gameplay updates should be paused
+     */
+    public void setPaused(final boolean paused) {
+        this.paused = paused;
+        resetInput();
+        updateTimer();
+        repaint();
+    }
+
+    /**
+     * Resets the player, projectiles, and asteroid container for a new round.
+     * The panel remains inactive until {@link #setActive(boolean)} is called.
+     */
     public void startNewGame() {
         gameTimer.stop();
         active = false;
@@ -108,165 +174,98 @@ public class GamePanel extends JPanel {
         resetInput();
         projectiles.clear();
         asteroidContainer.stopSpawning();
-        
-        asteroidContainer = new AsteroidContainer(
-            2, 4, 20, 880, 0, 600
-        );
-        
+
+        asteroidContainer = new AsteroidContainer(2, 4, 20, 880, 0, 600);
+
         player = new Player(5, 0);
-        int width = getWidth() > 0 ? getWidth() : 900;
-        int height = getHeight() > 0 ? getHeight() : 600;
+        final int width = getWidth() > 0 ? getWidth() : 900;
+        final int height = getHeight() > 0 ? getHeight() : 600;
         player.setShipPosition(width / 2, (int) (height * 0.85));
         updateShipBounds();
         repaint();
     }
 
-    /** Enables updates only while the gameplay card is selected. */
-    public void setActive(boolean active) {
-        this.active = active;
-        resetInput();
-        
-        if (active && !paused) {
-            asteroidContainer.startSpawning();         
-        } else {
-            asteroidContainer.stopSpawning();
-        }
-        
-        updateTimer();
-    }
-
-    public void setPaused(boolean paused) {
-        this.paused = paused;
-        resetInput();
-        updateTimer();
-        repaint();
-    }
-
-    private void updateTimer() {
-        if (active && !paused) {
-            gameTimer.start();
-        } else {
-            gameTimer.stop();
-        }
-    }
-
-    private void updateShipBounds() {
-        int width = getWidth() > 0 ? getWidth() : 900;
-        Spaceship playerShip = player.getPlayerShip();
-        int left = SHIP_SIZE / 2;
-        int right = Math.max(left, width - (SHIP_SIZE - left));
-        playerShip.setLeftXBound(left);
-        playerShip.setRightXBound(right);
-        playerShip.setXPosition(Math.max(left, Math.min(right, playerShip.getXPosition())));
-    }
-
-    private void updateGame() {
-        // Also guards against timer events queued just before a state change.
-        if (!active || paused) {
-            return;
-        }
-        updateShipBounds();
-        Spaceship playerShip = player.getPlayerShip();
-        if (isLeftHeld() && !isRightHeld()) {
-            playerShip.move(false);
-        } else if (isRightHeld() && !isLeftHeld()) {
-            playerShip.move(true);
-        }
-        if (isFireHeld()) {
-            Projectile projectile = player.shootProjectile();
-            if (projectile != null) {
-                projectiles.add(projectile);
-            }
-        }
-        
-        Iterator<Projectile> iterator = projectiles.iterator();
-        
-        while (iterator.hasNext()) {
-            Projectile projectile = iterator.next();
-            projectile.move();
-            if (projectile.getYPosition() + 20 < 0) {
-                iterator.remove();
-            }
-        }
-        
-        asteroidContainer.checkAndDeleteCollisions(projectiles, player);
-        int hits = asteroidContainer.updateAsteroidPositions();
-        
-        if (hits > 0) {
-            player.setLives(Math.max(0, player.getLives() - hits));
-            
-            if (player.getLives() == 0) {
-                active = false;
-                gameTimer.stop();
-                asteroidContainer.stopSpawning();
-                resetInput();
-                onGameOver.run();
-                return;
-            }
-        }
-        repaint();
-    }
-
+    /**
+     * Draws the game world, score, lives, and pause overlay when applicable.
+     *
+     * @param g graphics context supplied by Swing
+     */
     @Override
-    /*
-    DRAWINGGGG
-    */
-    protected void paintComponent(Graphics g) {
+    protected void paintComponent(final Graphics g) {
         super.paintComponent(g);
         if (background != null) {
             g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
         }
         if (earth != null) {
-            g.drawImage(earth, -90, (int) (getHeight() * 0.85), getWidth() + 180, 400, this);
+            g.drawImage(
+                earth,
+                -90,
+                (int) (getHeight() * 0.85),
+                getWidth() + 180,
+                400,
+                this
+            );
         }
-        Spaceship playerShip = player.getPlayerShip();
+        final Spaceship playerShip = player.getPlayerShip();
         if (ship != null) {
-            g.drawImage(ship, playerShip.getXPosition() - SHIP_SIZE / 2,
-                playerShip.getYPosition() - SHIP_SIZE / 2, SHIP_SIZE, SHIP_SIZE, this);
+            g.drawImage(
+                ship,
+                playerShip.getXPosition() - SHIP_SIZE / 2,
+                playerShip.getYPosition() - SHIP_SIZE / 2,
+                SHIP_SIZE,
+                SHIP_SIZE,
+                this
+            );
         }
-        
+
         //score tracker
         g.setFont(scoreFont);
         g.setColor(Color.WHITE);
         g.drawString("SCORE: " + player.getScore(), 20, 35);
-        
+
         //drawing hearts
         for (int i = 0; i < 5; i++) {
             BufferedImage heartImage;
-            
+
             if (i < player.getLives()) {
                 heartImage = redHeart;
             } else {
                 heartImage = greyHeart;
             }
-            
+
             if (heartImage != null) {
                 g.drawImage(
                     heartImage,
                     20 + i * 50,
                     getHeight() - 50,
-                    45, 
-                    45, 
+                    45,
+                    45,
                     this
                 );
             }
         }
-        
+
         if (bullet != null) {
-            for (Projectile projectile : projectiles) {
-                g.drawImage(bullet, projectile.getXPosition() - projectile.getRadius(),
-                    projectile.getYPosition() - projectile.getRadius(), 20, 20, this);
+            for (final Projectile projectile : projectiles) {
+                g.drawImage(
+                    bullet,
+                    projectile.getXPosition() - projectile.getRadius(),
+                    projectile.getYPosition() - projectile.getRadius(),
+                    20,
+                    20,
+                    this
+                );
             }
         }
-        
+
         if (asteroidImage != null) {
-            for (Asteroid asteroid : asteroidContainer.getAsteroidList()) {
-                int radius = asteroid.getRadius();
-                
-                BufferedImage image = asteroid.isExploded()
-                        ? explodedAsteroidImage
-                        : asteroidImage;
-                       
+            for (final Asteroid asteroid : asteroidContainer.getAsteroidList()) {
+                final int radius = asteroid.getRadius();
+
+                final BufferedImage image = asteroid.isExploded()
+                    ? explodedAsteroidImage
+                    : asteroidImage;
+
                 if (image != null) {
                     g.drawImage(
                         image,
@@ -284,44 +283,125 @@ public class GamePanel extends JPanel {
             g.fillRect(0, 0, getWidth(), getHeight());
             g.setColor(Color.WHITE);
             g.setFont(g.getFont().deriveFont(32f));
-            String message = "Paused";
-            int x = (getWidth() - g.getFontMetrics().stringWidth(message)) / 2;
+            final String message = "Paused";
+            final int x =
+                (getWidth() - g.getFontMetrics().stringWidth(message)) / 2;
             g.drawString(message, x, getHeight() / 2);
         }
     }
 
-    private void bindKey(String keystroke, String actionName, Runnable action) {
-        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(keystroke), actionName);
-        getActionMap().put(actionName, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                action.run();
+    /**
+     * Binds a window-scoped Swing keystroke to an action.
+     *
+     * @param keystroke Swing keystroke description
+     * @param actionName key used to register the action
+     * @param action action to invoke when the keystroke occurs
+     */
+    private void bindKey(
+        final String keystroke,
+        final String actionName,
+        final Runnable action
+    ) {
+        getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(keystroke),
+            actionName
+        );
+        getActionMap().put(
+            actionName,
+            new AbstractAction() {
+                @Override
+                public void actionPerformed(final ActionEvent event) {
+                    action.run();
+                }
             }
-        });
+        );
     }
 
-    public boolean isLeftHeld() {
-        return leftHeld || aHeld;
+    /**
+     * Loads an image from the classpath's images directory.
+     *
+     * @param name image resource filename
+     * @return the decoded image, or {@code null} if it cannot be loaded or decoded
+     */
+    private BufferedImage loadImage(final String name) {
+        try {
+            return ImageIO.read(getClass().getResource("/images/" + name));
+        } catch (IOException | IllegalArgumentException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
-    public boolean isRightHeld() {
-        return rightHeld || dHeld;
+    /**
+     * Advances one active, unpaused game tick: processes input, moves entities,
+     * resolves collisions and lives, and notifies the owner on game over.
+     */
+    private void updateGame() {
+        // Also guards against timer events queued just before a state change.
+        if (!active || paused) {
+            return;
+        }
+        updateShipBounds();
+        final Spaceship playerShip = player.getPlayerShip();
+        if (isLeftHeld() && !isRightHeld()) {
+            playerShip.move(false);
+        } else if (isRightHeld() && !isLeftHeld()) {
+            playerShip.move(true);
+        }
+        if (isFireHeld()) {
+            final Projectile projectile = player.shootProjectile();
+            if (projectile != null) {
+                projectiles.add(projectile);
+            }
+        }
+
+        final Iterator<Projectile> iterator = projectiles.iterator();
+
+        while (iterator.hasNext()) {
+            final Projectile projectile = iterator.next();
+            projectile.move();
+            if (projectile.getYPosition() + 20 < 0) {
+                iterator.remove();
+            }
+        }
+
+        asteroidContainer.processProjectileCollisions(projectiles, player);
+        final int hits = asteroidContainer.updateAsteroidPositions();
+
+        if (hits > 0) {
+            player.setLives(Math.max(0, player.getLives() - hits));
+
+            if (player.getLives() == 0) {
+                active = false;
+                gameTimer.stop();
+                asteroidContainer.stopSpawning();
+                resetInput();
+                onGameOver.run();
+                return;
+            }
+        }
+        repaint();
     }
 
-    public boolean isFireHeld() {
-        return fireHeld;
+    /** Updates horizontal ship bounds for the panel width and clamps its position. */
+    private void updateShipBounds() {
+        final int width = getWidth() > 0 ? getWidth() : 900;
+        final Spaceship playerShip = player.getPlayerShip();
+        final int left = SHIP_SIZE / 2;
+        final int right = Math.max(left, width - (SHIP_SIZE - left));
+        playerShip.setLeftXBound(left);
+        playerShip.setRightXBound(right);
+        playerShip.setXPosition(
+            Math.max(left, Math.min(right, playerShip.getXPosition()))
+        );
     }
 
-    /** Resets all held gameplay keys on screen changes and focus loss. */
-    public void resetInput() {
-        leftHeld = false;
-        aHeld = false;
-        rightHeld = false;
-        dHeld = false;
-        fireHeld = false;
-    }
-    
-    public int getScore() {
-        return player.getScore();
+    /** Runs the game timer only while the panel is active and not paused. */
+    private void updateTimer() {
+        if (active && !paused) {
+            gameTimer.start();
+        } else {
+            gameTimer.stop();
+        }
     }
 }

@@ -30,6 +30,10 @@ import java.io.FileWriter;
 import javax.swing.JOptionPane;
 
 
+/**
+ * Displays the main menu with a background, title, and start button.
+ * {@link PlayGame} supplies the action that starts gameplay.
+ */
 public class MenuPanel extends JPanel {
 
     private BufferedImage background;
@@ -39,7 +43,14 @@ public class MenuPanel extends JPanel {
     private JTextField usernameField;
     private Font menuFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
 
-    public MenuPanel(Runnable onStartGame) {
+    /**
+     * Creates the menu, loads its images, and connects the start button.
+     * The button retains its text if its images are unavailable.
+     *
+     * @param onStartGame action invoked when the start button is pressed
+     * @throws NullPointerException if {@code onStartGame} is {@code null}
+     */
+    public MenuPanel(final Runnable onStartGame) {
         Objects.requireNonNull(onStartGame, "onStartGame");
 
         // Getting asset files
@@ -114,7 +125,7 @@ public class MenuPanel extends JPanel {
             
         
 
-        JButton start = new JButton("Start");
+        final JButton start = new JButton("Start");
 
         // If we found the images for the button
         if (startButton != null && hoveredButton != null) {
@@ -214,8 +225,13 @@ public class MenuPanel extends JPanel {
         });
     }
 
+    /**
+     * Draws the background and title images when available.
+     *
+     * @param g graphics context supplied by Swing
+     */
     @Override
-    protected void paintComponent(Graphics g) {
+    protected void paintComponent(final Graphics g) {
         super.paintComponent(g);
 
         if (background != null) {

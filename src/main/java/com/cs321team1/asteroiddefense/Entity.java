@@ -1,17 +1,22 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.cs321team1.asteroiddefense;
 
 /**
- *
- * @author mboyer
+ * Base class holding position, speed, and radius for game entities.
+ * Subclasses define how these values are initialized and used for movement
+ * and collisions. Asteroids and projectiles use the radius for collision
+ * detection, but the spaceship does not use a radius.
  */
 abstract class Entity {
 
+    /** Horizontal position in the game area. */
     protected int xPosition;
+
+    /** Vertical position in the game area. */
     protected int yPosition;
+
+    /** Movement amount interpreted by the subclass. */
     protected int speed;
+
+    /** Collision radius when used by the subclass. */
     protected int radius;
 }

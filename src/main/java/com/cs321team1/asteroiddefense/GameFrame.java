@@ -2,8 +2,18 @@ package com.cs321team1.asteroiddefense;
 
 import javax.swing.JFrame;
 
+/**
+ * The main window for the Asteroid Defense game.
+ * <p>Provides the frame that holds the game's screens.
+ */
 public class GameFrame extends JFrame {
 
+    /**
+     * Creates and displays the game window.
+     *
+     * <p>The window is initially 900 by 600 pixels, centered on the
+     * screen, and cannot be resized. Closing it exits the application.
+     */
     public GameFrame() {
         // Window settings
         setTitle("Asteroid Defense");

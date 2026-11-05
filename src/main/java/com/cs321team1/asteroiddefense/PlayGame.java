@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.cs321team1.asteroiddefense;
 
 import java.awt.CardLayout;
@@ -13,11 +9,26 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
-
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
+/**
+ * Coordinates the game window, screen navigation, and gameplay state. Also
+ * provides methods for storing and comparing scores in a local leaderboard file.
+ */
 public class PlayGame {
+
+    /**
+     * Schedules creation of the game window on Swing's event dispatch thread.
+     *
+     * @param args command-line arguments, currently unused
+     */
+    public static void main(final String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            final PlayGame game = new PlayGame();
+            game.launchGame();
+        });
+    }
 
     private GameFrame gameFrame;
     private JPanel containerPanel;
@@ -25,17 +36,11 @@ public class PlayGame {
     private GamePanel gamePanel;
     private MenuPanel menuPanel;
     private GameOverPanel gameOverPanel;
+
     public GameState gameState;
     private String username = "Player";
     private LeaderboardPanel leaderboardPanel;
     private boolean scoreSavedForCurrentGame = false;
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            PlayGame game = new PlayGame();
-            game.launchGame();
-        });
-    }
 
     /**
      * Starts the game by creating a new GamePanel and GameFrame, and making the frame visible.
@@ -148,12 +153,12 @@ public class PlayGame {
 
     /**
      * Compares the current score to the highest score in the leaderboard.
+
      *
-     * @param score The current score to compare.
-     * @return true if the current score is higher than the highest score, false
-     *         otherwise.
+     * @param score score to append
      */
     public boolean compareScore(int score) {
+
         int highestScore = 0;
         String line;
         
@@ -172,15 +177,16 @@ public class PlayGame {
         } catch (FileNotFoundException e) {
             return true;
         } catch (IOException | NumberFormatException e) {
+
             e.printStackTrace();
             return false;
         }
     }
 
     /**
-     * Appends a game score to the leaderboard file.
+     * Returns the current game state.
      *
-     * @param score
+     * @return current state, or {@code null} before the first state is set
      */
     public void appendScoreToFile(int score) {
         try (FileWriter leaderboard = new FileWriter("leaderboard.txt", true)) {
