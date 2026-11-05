@@ -32,16 +32,15 @@ public class GameOverPanel extends JPanel {
     private BufferedImage background;
     private final JLabel scoreLabel;
     private Font gameOverFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
+    private final Runnable onLeaderboard;
+    
+    
+    public GameOverPanel(Runnable onNewGame, Runnable onLeaderboard) {
 
-    /**
-     * Creates the game-over screen with an initial score of zero.
-     *
-     * @param onNewGame action invoked when the New Game button is pressed,
-     *     which must not be {@code null}
-     * @throws NullPointerException if {@code onNewGame} is {@code null}
-     */
-    public GameOverPanel(final Runnable onNewGame) {
         Objects.requireNonNull(onNewGame, "onNewGame");
+        this.onLeaderboard = Objects.requireNonNull(
+            onLeaderboard, "onLeaderboard"
+        );
 
         // Load assets safely
         try {
@@ -150,22 +149,12 @@ public class GameOverPanel extends JPanel {
         final JButton leaderboardButton = new JButton();
 
         //set normal and hover images
-        leaderboardButton.setIcon(
-            new ImageIcon(
-                leaderboardIcon
-                    .getImage()
-                    .getScaledInstance(250, 85, Image.SCALE_SMOOTH)
-            )
-        );
-
-        leaderboardButton.setRolloverIcon(
-            new ImageIcon(
-                leaderboardIcon
-                    .getImage()
-                    .getScaledInstance(250, 85, Image.SCALE_SMOOTH)
-            )
-        );
-
+        leaderboardButton.setIcon(new ImageIcon(
+            leaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH))); 
+        
+        leaderboardButton.setRolloverIcon(new ImageIcon(
+            hoveredLeaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH)));
+        
         leaderboardButton.setRolloverEnabled(true);
 
         //remove default swing button appearance
@@ -185,6 +174,8 @@ public class GameOverPanel extends JPanel {
         leaderboardGbc.gridy = 3;
         leaderboardGbc.insets = new Insets(15, 0, 0, 0);
 
+        
+        leaderboardButton.addActionListener(event -> onLeaderboard.run());
         add(leaderboardButton, leaderboardGbc);
     }
 

@@ -8,6 +8,6 @@ public enum GameState {
     PLAYING,
     /** The gameplay screen is displayed with game updates paused. */
     PAUSED,
-    /** The game-over screen displays the completed round's score. */
     GAME_OVER,
+    LEADERBOARD
 }

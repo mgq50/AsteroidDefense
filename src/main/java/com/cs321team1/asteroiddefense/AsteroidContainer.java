@@ -10,10 +10,19 @@ import java.util.concurrent.TimeUnit;
  * Manages asteroid spawning, movement, and projectile collisions for the game.
  */
 public class AsteroidContainer {
+    
 
-    private final double AsteroidSpawnRate = .65;
+    private double AsteroidSpawnRate = .65;
+    private final double MAX_SPAWN_RATE = 0.95;
+    private final double SPAWN_RATE_INCREMENT = 0.05;
+    private final long DIFFICULTY_INTERVAL_SECONDS = 15;
+    
+    private long gameStartTime;
     private boolean spawningStarted = false;
-    int minSpeed, maxSpeed;
+    
+    
+    
+    int minSpeed, maxSpeed;// probably can delete
     int LeftXBound;
     int RightXBound;
     int YTopOfScreen;
@@ -134,35 +143,53 @@ public class AsteroidContainer {
         return projectileList;
     }
 
-    /**
-     * Starts periodic asteroid spawning. If spawning is already active, logs
-     * a warning and leaves the existing schedule unchanged.
-     */
-    public void startSpawning() {
-        if (spawningStarted == true) {
+    
+    
+    public void startSpawning(){
+        if (spawningStarted){
+
             System.out.println("WARNING: called startSpawning() twice.");
             return;
         }
+        
         spawningStarted = true;
-        final long spawningInterval = (long) ((1.0 / AsteroidSpawnRate) *
-            1_000_000_000L);
-        spawnTimer = Executors.newSingleThreadScheduledExecutor();
-        spawnTimer.scheduleAtFixedRate(
-            () -> {
-                addAsteroid();
-            },
-            spawningInterval,
-            spawningInterval,
-            TimeUnit.NANOSECONDS
-        );
-    }
+        
+        gameStartTime = System.nanoTime();
+        
 
-    /**
-     * Stops the spawning schedule if one is active. Spawning can be restarted
-     * with {@link #startSpawning()}.
-     */
-    public void stopSpawning() {
-        if (spawnTimer != null) {
+        spawnTimer = Executors.newSingleThreadScheduledExecutor();
+        
+        scheduleNextAsteroid();
+    }
+  
+   
+    private void scheduleNextAsteroid() {
+        if (spawnTimer == null || spawnTimer.isShutdown()) {
+            return;
+        }
+        
+        long elapsedSeconds = TimeUnit.NANOSECONDS.toSeconds(
+            System.nanoTime() - gameStartTime
+        );
+        
+        long difficultyLevel = elapsedSeconds / DIFFICULTY_INTERVAL_SECONDS;
+        
+        AsteroidSpawnRate = Math.min(MAX_SPAWN_RATE, 0.65 + difficultyLevel * SPAWN_RATE_INCREMENT);
+        
+        long spawningInterval = (long) ((1.0 / AsteroidSpawnRate) * 1_000_000_000L);
+        
+        spawnTimer.schedule(() -> {
+            addAsteroid();
+            scheduleNextAsteroid();
+        }, spawningInterval, TimeUnit.NANOSECONDS);
+    }
+    
+    
+    
+    
+    public void stopSpawning(){
+        if (spawnTimer != null){
+
             spawnTimer.shutdownNow();
             spawningStarted = false;
             spawnTimer = null;
