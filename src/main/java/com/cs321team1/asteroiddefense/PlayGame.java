@@ -136,7 +136,7 @@ public class PlayGame {
                 cardLayout.show(containerPanel, "PLAYING");
                 break;
             case GAME_OVER:
-                if (previousState != GameState.GAME_OVER) {
+                if (!scoreSavedForCurrentGame) {
                     appendScoreToFile(gamePanel.getScore());
                     scoreSavedForCurrentGame = true;
                 }
