@@ -23,6 +23,5 @@ public class GameFrame extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null); // Center the window on the screen
         setResizable(false);
-        setVisible(true);
     }
 }
