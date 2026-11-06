@@ -92,6 +92,7 @@ public class Spaceship extends Entity {
         return radius;
     }
     */
+
     /**
      * Moves horizontally by the ship's speed, clamping to the bound in the
      * chosen direction.

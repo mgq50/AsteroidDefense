@@ -87,6 +87,7 @@ public class GamePanel extends JPanel {
             e.printStackTrace();
         }
 
+        // binding keys for movement and shooting
         bindKey("pressed LEFT", "leftPressed", () -> leftHeld = true);
         bindKey("released LEFT", "leftReleased", () -> leftHeld = false);
         bindKey("pressed A", "aPressed", () -> aHeld = true);
