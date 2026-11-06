@@ -157,6 +157,6 @@ public class Asteroid extends Entity {
      */
     private void calculateScore(final int radius, final int speed) {
         //calculate the score for this asteroid
-        scoreValue = 1000 / radius;
+        scoreValue = 500 / radius * speed;
     }
 }
