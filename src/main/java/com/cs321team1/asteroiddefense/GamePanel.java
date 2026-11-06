@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.event.ActionEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -271,14 +272,24 @@ public class GamePanel extends JPanel {
                     : asteroidImage;
 
                 if (image != null) {
-                    g.drawImage(
-                        image,
-                        asteroid.getXPosition() - radius,
-                        asteroid.getYPosition() - radius,
-                        radius * 2,
-                        radius * 2,
-                        this
-                    );
+                    final Graphics2D rotated = (Graphics2D) g.create();
+                    try {
+                        rotated.rotate(
+                            Math.toRadians(asteroid.getAngle()),
+                            asteroid.getXPosition(),
+                            asteroid.getYPosition()
+                        );
+                        rotated.drawImage(
+                            image,
+                            asteroid.getXPosition() - radius,
+                            asteroid.getYPosition() - radius,
+                            radius * 2,
+                            radius * 2,
+                            this
+                        );
+                    } finally {
+                        rotated.dispose();
+                    }
                 }
             }
         }

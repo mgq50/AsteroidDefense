@@ -10,6 +10,9 @@ public class Asteroid extends Entity {
     private boolean exploded = false;
     private long explosionStartTime;
     private int xSpeed;
+    private double angle;
+    private final double rotationSpeed;
+
     //constructor
     private double scoreValue;
 
@@ -26,12 +29,16 @@ public class Asteroid extends Entity {
         final int x,
         final int y,
         final int velocity,
-        final int input_radius
+        final int input_radius,
+        final int angle,
+        final double rotationSpeed
     ) {
         xPosition = x;
         yPosition = y;
         speed = velocity;
         radius = input_radius;
+        this.angle = angle;
+        this.rotationSpeed = rotationSpeed;
         calculateScore(radius, speed);
         final Random leftOrRightRandom = new Random();
         if (leftOrRightRandom.nextDouble() >= .5){//if the random number is >.5 the asteroid moves left
@@ -83,6 +90,12 @@ public class Asteroid extends Entity {
         xSpeed = newSpeed;
     }
     /* Getters and setters */
+    /**
+     * @return the current angle
+     */
+    public double getAngle() {
+        return angle;
+    }
 
     /**
      * @return the current horizontal position
@@ -114,6 +127,7 @@ public class Asteroid extends Entity {
         if (!exploded) {
             yPosition += speed;
             xPosition += xSpeed;
+            angle = (angle + rotationSpeed) % 360;
         }
     }
 

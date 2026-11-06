@@ -63,6 +63,9 @@ public class AsteroidSpawner {
     public Asteroid spawnAsteroid() {
         final int randomRadius = generateRandomValue(minRadius, maxRadius);
         int randomXPosition = 0;
+        final int angle = generateRandomValue(0, 359);
+        final double rotationSpeed = new Random().nextDouble() - 0.5;
+
         while (true) {
             randomXPosition = generateRandomValue(LeftXBound, RightXBound);
             if (
@@ -77,7 +80,9 @@ public class AsteroidSpawner {
             randomXPosition,
             YTopOfScreen,
             randomSpeed,
-            randomRadius
+            randomRadius,
+            angle,
+            rotationSpeed
         );
         return myAsteroid;
     }
