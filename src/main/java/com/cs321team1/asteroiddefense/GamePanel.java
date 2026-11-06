@@ -180,7 +180,10 @@ public class GamePanel extends JPanel {
         player = new Player(GameRules.INITIAL_LIVES, 0);
         final int width = getWidth() > 0 ? getWidth() : GameRules.WIDTH;
         final int height = getHeight() > 0 ? getHeight() : GameRules.HEIGHT;
-        player.setShipPosition(width / 2, (int) (height * GameRules.GROUND_FRACTION));
+        player.setShipPosition(
+            width / 2,
+            (int) (height * GameRules.GROUND_FRACTION)
+        );
         updateShipBounds();
         repaint();
     }

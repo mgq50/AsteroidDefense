@@ -22,7 +22,12 @@ public class Asteroid extends Entity {
      * @param input_radius initial radius, which must not be zero
      * @throws ArithmeticException if {@code input_radius} is zero
      */
-    public Asteroid(final int x, final int y, final int velocity, final int input_radius) {
+    public Asteroid(
+        final int x,
+        final int y,
+        final int velocity,
+        final int input_radius
+    ) {
         xPosition = x;
         yPosition = y;
         speed = velocity;

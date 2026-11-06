@@ -12,14 +12,12 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
-
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
-
 
 /**
  * Displays the final score and navigation controls after a game ends.
@@ -32,15 +30,11 @@ public class GameOverPanel extends JPanel {
     private BufferedImage background;
     private final JLabel scoreLabel;
     private Font gameOverFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
-    private final Runnable onLeaderboard;
-    
-    
-    public GameOverPanel(Runnable onNewGame, Runnable onLeaderboard) {
 
+
+    public GameOverPanel(Runnable onNewGame, Runnable onLeaderboard) {
         Objects.requireNonNull(onNewGame, "onNewGame");
-        this.onLeaderboard = Objects.requireNonNull(
-            onLeaderboard, "onLeaderboard"
-        );
+        Objects.requireNonNull(onLeaderboard, "onLeaderboard");
 
         // Load assets safely
         try {
@@ -149,12 +143,22 @@ public class GameOverPanel extends JPanel {
         final JButton leaderboardButton = new JButton();
 
         //set normal and hover images
-        leaderboardButton.setIcon(new ImageIcon(
-            leaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH))); 
-        
-        leaderboardButton.setRolloverIcon(new ImageIcon(
-            hoveredLeaderboardIcon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH)));
-        
+        leaderboardButton.setIcon(
+            new ImageIcon(
+                leaderboardIcon
+                    .getImage()
+                    .getScaledInstance(250, 85, Image.SCALE_SMOOTH)
+            )
+        );
+
+        leaderboardButton.setRolloverIcon(
+            new ImageIcon(
+                hoveredLeaderboardIcon
+                    .getImage()
+                    .getScaledInstance(250, 85, Image.SCALE_SMOOTH)
+            )
+        );
+
         leaderboardButton.setRolloverEnabled(true);
 
         //remove default swing button appearance
@@ -174,7 +178,6 @@ public class GameOverPanel extends JPanel {
         leaderboardGbc.gridy = 3;
         leaderboardGbc.insets = new Insets(15, 0, 0, 0);
 
-        
         leaderboardButton.addActionListener(event -> onLeaderboard.run());
         add(leaderboardButton, leaderboardGbc);
     }

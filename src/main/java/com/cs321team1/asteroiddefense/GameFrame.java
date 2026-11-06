@@ -1,7 +1,6 @@
 package com.cs321team1.asteroiddefense;
 
 import java.awt.Dimension;
-
 import javax.swing.JFrame;
 
 /**
