@@ -216,6 +216,14 @@ public class AsteroidContainer {
                     iterator.remove();
                     hits++;
                 }
+                if (asteroid.getXPosition() >= RightXBound){
+                    asteroid.setXPosition(RightXBound);//if the asteroid hits the right bound, set its Xposition there and reverse direction
+                    asteroid.setXSpeed(-1*asteroid.getXSpeed());
+                }
+                else if (asteroid.getXPosition() <= LeftXBound){
+                    asteroid.setXPosition(LeftXBound);//if the asteroid hits the left bound, set its Xposition there and reverse direction
+                    asteroid.setXSpeed(-1*asteroid.getXSpeed());
+                }
             }
         }
 

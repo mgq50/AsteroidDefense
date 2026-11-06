@@ -1,5 +1,5 @@
 package com.cs321team1.asteroiddefense;
-
+import java.util.Random;
 /**
  * An asteroid that moves vertically until it explodes. Exploded asteroids
  * remain available for one second before they are ready for removal.
@@ -9,7 +9,7 @@ public class Asteroid extends Entity {
     private static final long EXPLOSION_DURATION = 1000;
     private boolean exploded = false;
     private long explosionStartTime;
-
+    private int xSpeed;
     //constructor
     private double scoreValue;
 
@@ -33,6 +33,13 @@ public class Asteroid extends Entity {
         speed = velocity;
         radius = input_radius;
         calculateScore(radius, speed);
+        final Random leftOrRightRandom = new Random();
+        if (leftOrRightRandom.nextDouble() >= .5){//if the random number is >.5 the asteroid moves left
+            xSpeed = -1*speed;//asteroid moves left
+        }
+        else{
+            xSpeed = speed;//asteroid moves right
+        }
     }
 
     /**
@@ -69,7 +76,12 @@ public class Asteroid extends Entity {
     public int getSpeed() {
         return speed;
     }
-
+    public int getXSpeed() {
+        return xSpeed;
+    }
+    public void setXSpeed(int newSpeed) {
+        xSpeed = newSpeed;
+    }
     /* Getters and setters */
 
     /**
@@ -98,11 +110,11 @@ public class Asteroid extends Entity {
      *
      * @return the vertical position after the attempted move
      */
-    public int move() {
+    public void  move() {
         if (!exploded) {
             yPosition += speed;
+            xPosition += xSpeed;
         }
-        return yPosition;
     }
 
     /**
