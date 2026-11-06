@@ -16,7 +16,12 @@ public class Projectile extends Entity {
      * @param velocity amount subtracted from the vertical position per move
      * @param input_radius collision radius
      */
-    public Projectile(final int x, final int y, final int velocity, final int input_radius) {
+    public Projectile(
+        final int x,
+        final int y,
+        final int velocity,
+        final int input_radius
+    ) {
         xPosition = x;
         yPosition = y;
         speed = velocity;
@@ -30,7 +35,9 @@ public class Projectile extends Entity {
      * @param AsteroidArray asteroids to check in list order
      * @return index of the first collision, or {@code -1} if none is found
      */
-    public int findCollidingAsteroidIndex(final ArrayList<Asteroid> AsteroidArray) {
+    public int findCollidingAsteroidIndex(
+        final ArrayList<Asteroid> AsteroidArray
+    ) {
         int dx;
         int dy;
         double totalD;

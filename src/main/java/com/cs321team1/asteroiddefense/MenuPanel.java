@@ -1,5 +1,10 @@
 package com.cs321team1.asteroiddefense;
 
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontFormatException;
 import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -7,28 +12,19 @@ import java.awt.Image;
 import java.awt.Insets;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.Objects;
 import javax.imageio.ImageIO;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
-import javax.swing.JLabel;
-import java.awt.Color;
-import java.awt.GridBagLayout;
-import java.awt.GridBagConstraints;
-import java.awt.Font;
-import java.awt.FontFormatException;
-import java.io.InputStream;
-import java.io.IOException;
-import java.awt.Dimension;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.Box;
-import java.awt.Component;
-import java.io.FileWriter;
-import javax.swing.JOptionPane;
-
 
 /**
  * Displays the main menu with a background, title, and start button.
@@ -65,9 +61,16 @@ public class MenuPanel extends JPanel {
             hoveredButton = ImageIO.read(
                 getClass().getResource("/images/hoveredButton.png")
             );
-            try(InputStream font = getClass().getResourceAsStream("/fonts/Orbitron-ExtraBold.ttf")) {
+            try (
+                InputStream font = getClass().getResourceAsStream(
+                    "/fonts/Orbitron-ExtraBold.ttf"
+                )
+            ) {
                 if (font != null) {
-                    menuFont = Font.createFont(Font.TRUETYPE_FONT, font).deriveFont(24f);
+                    menuFont = Font.createFont(
+                        Font.TRUETYPE_FONT,
+                        font
+                    ).deriveFont(24f);
                 }
             } catch (FontFormatException | IOException e) {
                 e.printStackTrace();
@@ -78,14 +81,14 @@ public class MenuPanel extends JPanel {
 
         // Setting new layout and putting button in it
         setLayout(new GridBagLayout());
-        
+
         //Username label
         JLabel usernameLabel = new JLabel("ENTER USERNAME");
         usernameLabel.setForeground(Color.WHITE);
         usernameLabel.setFont(menuFont.deriveFont(20f));
-        
+
         usernameField = new JTextField("Player", 15);
-        
+
         usernameField.setFont(menuFont.deriveFont(22f));
         usernameField.setForeground(Color.WHITE);
         usernameField.setBackground(new Color(20, 30, 45));
@@ -95,23 +98,23 @@ public class MenuPanel extends JPanel {
         usernameField.setMaximumSize(new Dimension(280, 42));
         usernameField.setMinimumSize(new Dimension(280, 42));
         usernameField.setBorder(BorderFactory.createLineBorder(Color.CYAN, 2));
-        
+
         //Place username controls above the start button
         JPanel usernamePanel = new JPanel();
         usernamePanel.setLayout(new BoxLayout(usernamePanel, BoxLayout.Y_AXIS));
         usernamePanel.setOpaque(false);
-        
+
         //center the username label
         usernameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         usernamePanel.add(usernameLabel);
-        
+
         //add spacing between the label and text box
         usernamePanel.add(Box.createVerticalStrut(10));
-        
+
         //center the text field
         usernameField.setAlignmentX(Component.CENTER_ALIGNMENT);
         usernamePanel.add(usernameField);
-        
+
         //position the entire username section
         GridBagConstraints usernamePanelGbc = new GridBagConstraints();
         usernamePanelGbc.gridx = 0;
@@ -120,10 +123,8 @@ public class MenuPanel extends JPanel {
         usernamePanelGbc.weighty = 1.0;
         usernamePanelGbc.anchor = GridBagConstraints.CENTER;
         usernamePanelGbc.insets = new Insets(265, 0, 0, 0);
-        
+
         add(usernamePanel, usernamePanelGbc);
-            
-        
 
         final JButton start = new JButton("Start");
 
@@ -169,22 +170,22 @@ public class MenuPanel extends JPanel {
 
         // Add to the panel
         add(start, constraints);
-        
+
         //Create reset leaderboard button
         JButton resetLeaderboardButton = new JButton("Reset Leaderboard");
-        
+
         resetLeaderboardButton.setFont(menuFont.deriveFont(14f));
         resetLeaderboardButton.setForeground(Color.BLACK);
         resetLeaderboardButton.setBackground(new Color(95, 175, 220));
         resetLeaderboardButton.setBorder(
             BorderFactory.createLineBorder(new Color(20, 110, 180), 2)
         );
-        
+
         resetLeaderboardButton.setFocusPainted(false);
         resetLeaderboardButton.setContentAreaFilled(true);
         resetLeaderboardButton.setOpaque(true);
         resetLeaderboardButton.setMargin(new Insets(6, 12, 6, 12));
-        
+
         //position in the top right corner
         GridBagConstraints resetGbc = new GridBagConstraints();
         resetGbc.gridx = 0;
@@ -193,9 +194,9 @@ public class MenuPanel extends JPanel {
         resetGbc.weighty = 1.0;
         resetGbc.anchor = GridBagConstraints.NORTHEAST;
         resetGbc.insets = new Insets(15, 0, 0, 15);
-        
+
         add(resetLeaderboardButton, resetGbc);
-        
+
         //clear the leaderboard when clicked
         resetLeaderboardButton.addActionListener(evennt -> {
             int choice = JOptionPane.showConfirmDialog(
@@ -205,10 +206,10 @@ public class MenuPanel extends JPanel {
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
             );
-            
+
             if (choice == JOptionPane.YES_OPTION) {
-                try (FileWriter writer = new FileWriter("leaderboard.txt", false)) {
-                    writer.write("");
+                try {
+                    new ScoreRepository(Path.of("leaderboard.txt")).clear();
                     JOptionPane.showMessageDialog(
                         this,
                         "Leaderboard has been reset."
@@ -244,7 +245,8 @@ public class MenuPanel extends JPanel {
             g.drawImage(title, 150, 50, 600, 200, this);
         }
     }
+
     public String getUsername() {
-            return usernameField.getText().trim();
-        }
+        return usernameField.getText().trim();
+    }
 }

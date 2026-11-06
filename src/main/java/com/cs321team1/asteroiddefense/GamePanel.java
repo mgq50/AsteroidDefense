@@ -25,11 +25,11 @@ import javax.swing.Timer;
  */
 public class GamePanel extends JPanel {
 
-    private static final int SHIP_SIZE = 75;
+    private static final int SHIP_SIZE = GameRules.SHIP_SIZE;
     private final ArrayList<Projectile> projectiles = new ArrayList<>();
     private final Timer gameTimer;
     private AsteroidContainer asteroidContainer;
-    private Player player = new Player(5, 0);
+    private Player player = new Player(GameRules.INITIAL_LIVES, 0);
     private final BufferedImage background;
     private final BufferedImage ship;
     private final BufferedImage earth;
@@ -99,7 +99,7 @@ public class GamePanel extends JPanel {
         bindKey("released SPACE", "fireReleased", () -> fireHeld = false);
         bindKey("released ESCAPE", "togglePause", onTogglePause);
 
-        gameTimer = new Timer(16, event -> updateGame());
+        gameTimer = new Timer(GameRules.TICK_MILLIS, event -> updateGame());
     }
 
     /** @return the current player's score */
@@ -177,10 +177,13 @@ public class GamePanel extends JPanel {
 
         asteroidContainer = new AsteroidContainer(2, 4, 20, 880, 0, 600);
 
-        player = new Player(5, 0);
-        final int width = getWidth() > 0 ? getWidth() : 900;
-        final int height = getHeight() > 0 ? getHeight() : 600;
-        player.setShipPosition(width / 2, (int) (height * 0.85));
+        player = new Player(GameRules.INITIAL_LIVES, 0);
+        final int width = getWidth() > 0 ? getWidth() : GameRules.WIDTH;
+        final int height = getHeight() > 0 ? getHeight() : GameRules.HEIGHT;
+        player.setShipPosition(
+            width / 2,
+            (int) (height * GameRules.GROUND_FRACTION)
+        );
         updateShipBounds();
         repaint();
     }
@@ -200,7 +203,7 @@ public class GamePanel extends JPanel {
             g.drawImage(
                 earth,
                 -90,
-                (int) (getHeight() * 0.85),
+                (int) (getHeight() * GameRules.GROUND_FRACTION),
                 getWidth() + 180,
                 400,
                 this
@@ -224,7 +227,7 @@ public class GamePanel extends JPanel {
         g.drawString("SCORE: " + player.getScore(), 20, 35);
 
         //drawing hearts
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < GameRules.INITIAL_LIVES; i++) {
             BufferedImage heartImage;
 
             if (i < player.getLives()) {
@@ -360,7 +363,7 @@ public class GamePanel extends JPanel {
         while (iterator.hasNext()) {
             final Projectile projectile = iterator.next();
             projectile.move();
-            if (projectile.getYPosition() + 20 < 0) {
+            if (projectile.getYPosition() + GameRules.PROJECTILE_SIZE < 0) {
                 iterator.remove();
             }
         }
@@ -385,7 +388,7 @@ public class GamePanel extends JPanel {
 
     /** Updates horizontal ship bounds for the panel width and clamps its position. */
     private void updateShipBounds() {
-        final int width = getWidth() > 0 ? getWidth() : 900;
+        final int width = getWidth() > 0 ? getWidth() : GameRules.WIDTH;
         final Spaceship playerShip = player.getPlayerShip();
         final int left = SHIP_SIZE / 2;
         final int right = Math.max(left, width - (SHIP_SIZE - left));

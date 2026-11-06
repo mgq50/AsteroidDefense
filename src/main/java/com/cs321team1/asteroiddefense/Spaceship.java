@@ -84,7 +84,6 @@ public class Spaceship extends Entity {
         return yPosition;
     }
 
-
     /* don't need for Spaceship class
     public void setRadius(int r){
         radius = r;

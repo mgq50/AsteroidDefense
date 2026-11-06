@@ -4,11 +4,9 @@ import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Objects;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
@@ -17,6 +15,27 @@ import javax.swing.SwingUtilities;
  * provides methods for storing and comparing scores in a local leaderboard file.
  */
 public class PlayGame {
+
+    private final GameFrame gameFrame = new GameFrame();
+    private final CardLayout cards = new CardLayout();
+    private final JPanel container = new JPanel(cards);
+    private final GamePanel gamePanel = new GamePanel(this::togglePause, () ->
+        setState(GameState.GAME_OVER)
+    );
+    private final MenuPanel menuPanel = new MenuPanel(this::startFromMenu);
+    private final GameOverPanel gameOverPanel = new GameOverPanel(
+        () -> setState(GameState.MENU),
+        () -> setState(GameState.LEADERBOARD)
+    );
+    private final LeaderboardPanel leaderboardPanel = new LeaderboardPanel(() ->
+        setState(GameState.GAME_OVER)
+    );
+    private GameState state = GameState.MENU;
+    private String username = "Player";
+    private boolean scoreSavedForCurrentGame = false;
+    private final ScoreRepository scores = new ScoreRepository(
+        Path.of("leaderboard.txt")
+    );
 
     /**
      * Schedules creation of the game window on Swing's event dispatch thread.
@@ -30,62 +49,31 @@ public class PlayGame {
         });
     }
 
-    private GameFrame gameFrame;
-    private JPanel containerPanel;
-    private CardLayout cardLayout;
-    private GamePanel gamePanel;
-    private MenuPanel menuPanel;
-    private GameOverPanel gameOverPanel;
-
-    public GameState gameState;
-    private String username = "Player";
-    private LeaderboardPanel leaderboardPanel;
-    private boolean scoreSavedForCurrentGame = false;
-
     /**
      * Starts the game by creating a new GamePanel and GameFrame, and making the frame visible.
      */
     public void launchGame() {
-        gameFrame = new GameFrame();
-        cardLayout = new CardLayout();
-        containerPanel = new JPanel(cardLayout);
-        containerPanel.setPreferredSize(new Dimension(900, 600));
-        leaderboardPanel = new LeaderboardPanel(
-            () -> setState(GameState.GAME_OVER)
+        container.setPreferredSize(
+            new Dimension(GameRules.WIDTH, GameRules.HEIGHT)
         );
-
-        // Make new panels with call
-        menuPanel = new MenuPanel(() -> {
-            String enteredUsername = menuPanel.getUsername();
-            
-            if (!enteredUsername.isEmpty()) {
-                username = enteredUsername;
+        // Clear held keys when the window loses focus.
+        gameFrame.addWindowFocusListener(
+            new WindowAdapter() {
+                @Override
+                public void windowLostFocus(WindowEvent event) {
+                    gamePanel.resetInput();
+                }
             }
-            
-            setState(GameState.PLAYING);
-        });
-        
-        gamePanel = new GamePanel(
-            () -> setState(GameState.PAUSED),
-            () -> setState(GameState.GAME_OVER)
         );
-        
-        gameFrame.addWindowFocusListener(new WindowAdapter() {
-            @Override
-            public void windowLostFocus(WindowEvent event) {
-                gamePanel.resetInput();
-            }
-        });
-        gameOverPanel = new GameOverPanel(() -> setState(GameState.MENU), () -> setState(GameState.LEADERBOARD));
 
         // Add panels to main panel
-        containerPanel.add(menuPanel, "MENU");
-        containerPanel.add(gamePanel, "PLAYING");
-        containerPanel.add(gameOverPanel, "GAME_OVER");
-        containerPanel.add(leaderboardPanel, "LEADERBOARD");
+        container.add(menuPanel, "MENU");
+        container.add(gamePanel, "PLAYING");
+        container.add(gameOverPanel, "GAME_OVER");
+        container.add(leaderboardPanel, "LEADERBOARD");
 
         // Add main panel to frame
-        gameFrame.setContentPane(containerPanel);
+        gameFrame.setContentPane(container);
         gameFrame.pack();
         gameFrame.setLocationRelativeTo(null);
         setState(GameState.MENU);
@@ -97,106 +85,71 @@ public class PlayGame {
      * @return GameState enum (MENU, PLAYING, PAUSED, GAME_OVER)
      */
     public GameState getState() {
-        return gameState;
+        return this.state;
     }
 
     /**
-     * Updates the game state and display. A PAUSED request toggles pause during gameplay.
-     * @param requestedState
+     * Updates the game state and display.
+     * @param requested the new state
      */
-    public void setState(GameState requestedState) {
-        // Toggle logic for pause and play
-        if (requestedState == GameState.PAUSED) {
-            if (gameState == GameState.PLAYING) {
-                requestedState = GameState.PAUSED;
-            } else if (gameState == GameState.PAUSED) {
-                requestedState = GameState.PLAYING;
-            } else {
-                return;
-            }
+    public void setState(GameState requested) {
+        Objects.requireNonNull(requested, "state");
+        if (requested == GameState.PAUSED && !state.isGameplay()) {
+            return;
         }
-
-        GameState previousState = this.gameState;
-        if (requestedState == GameState.PLAYING
-            && previousState != GameState.PLAYING && previousState != GameState.PAUSED) {
+        if (requested == GameState.PLAYING && !state.isGameplay()) {
             scoreSavedForCurrentGame = false;
             gamePanel.startNewGame();
         }
-        this.gameState = requestedState;
-        gamePanel.setPaused(requestedState == GameState.PAUSED);
-        gamePanel.setActive(requestedState == GameState.PLAYING || requestedState == GameState.PAUSED);
-
-        // Update the display based on the new state
-        switch (requestedState) {
-            case MENU:
-                cardLayout.show(containerPanel, "MENU");
-                break;
-            case PLAYING:
-            case PAUSED:
-                cardLayout.show(containerPanel, "PLAYING");
-                break;
-            case GAME_OVER:
-                if (!scoreSavedForCurrentGame) {
-                    appendScoreToFile(gamePanel.getScore());
-                    scoreSavedForCurrentGame = true;
-                }
-                
-                gameOverPanel.setScore(gamePanel.getScore());
-                cardLayout.show(containerPanel, "GAME_OVER");
-                break;
-            case LEADERBOARD:
-                leaderboardPanel.refreshLeaderboard();
-                cardLayout.show(containerPanel, "LEADERBOARD");
-                break;
+        state = requested;
+        gamePanel.setPaused(state == GameState.PAUSED);
+        gamePanel.setActive(state.isGameplay());
+        if (state == GameState.GAME_OVER) {
+            if (!scoreSavedForCurrentGame) {
+                appendScoreToFile(gamePanel.getScore());
+                scoreSavedForCurrentGame = true;
+            }
+            gameOverPanel.setScore(gamePanel.getScore());
+        } else if (state == GameState.LEADERBOARD) {
+            leaderboardPanel.refreshLeaderboard();
         }
+        cards.show(container, state.card());
     }
 
-    /**
-     * Compares the current score to the highest score in the leaderboard.
+    private void startFromMenu() {
+        String enteredUsername = menuPanel.getUsername();
+        username = enteredUsername.isEmpty() ? "Player" : enteredUsername;
+        setState(GameState.PLAYING);
+    }
 
-     *
-     * @param score score to append
-     */
     public boolean compareScore(int score) {
-
-        int highestScore = 0;
-        String line;
-        
-        try (BufferedReader reader = new BufferedReader(
-                new FileReader("leaderboard.txt"))) {
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",", 2);
-                
-                String scoreText = parts.length == 2 ? parts[1].trim() : parts[0].trim();
-                int savedScore = Integer.parseInt(scoreText);
-                
-                highestScore = Math.max(highestScore, savedScore);
-            }
-            
-            return score > highestScore;
-        } catch (FileNotFoundException e) {
-            return true;
-        } catch (IOException | NumberFormatException e) {
-
+        try {
+            return scores.isHighScore(score);
+        } catch (IOException e) {
             e.printStackTrace();
             return false;
         }
     }
 
-    /**
-     * Returns the current game state.
-     *
-     * @return current state, or {@code null} before the first state is set
-     */
     public void appendScoreToFile(int score) {
-        try (FileWriter leaderboard = new FileWriter("leaderboard.txt", true)) {
-            leaderboard.write(username + "," + score + "\n");
+        try {
+            scores.append(username, score);
         } catch (IOException e) {
             e.printStackTrace();
+        }
     }
+
+    public void togglePause() {
+        if (state.isGameplay()) {
+            setState(
+                state == GameState.PLAYING
+                    ? GameState.PAUSED
+                    : GameState.PLAYING
+            );
+        }
     }
+
     public String getUsername() {
         return username;
     }
-    }
-
+}
