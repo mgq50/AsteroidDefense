@@ -19,13 +19,10 @@ import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
+import java.nio.file.Path;
 import javax.imageio.ImageIO;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -78,14 +75,7 @@ public class LeaderboardPanel extends JPanel {
                 }
             };
             
-            List<String[]> scores = loadScores();
-            
-            for (int i = 0; i < Math.min(10, scores.size()); i++) {
-                String[] entry = scores.get(i);
-                model.addRow(new Object[]{
-                    i + 1, entry[0], entry[1]
-                });
-            }
+            refreshLeaderboard();
             JTable table = new JTable(model);
             table.setFont(leaderboardFont.deriveFont(14f));
             table.setRowHeight(30);
@@ -123,58 +113,17 @@ public class LeaderboardPanel extends JPanel {
         
         public void refreshLeaderboard() {
             model.setRowCount(0);
-            
-            List<String[]> scores = loadScores();
-            
-            for (int i = 0; i < Math.min(10, scores.size()); i++) {
-                String[] entry = scores.get(i);
-                
-                model.addRow(new Object[]{
-                    i + 1, entry[0], entry[1]
-                });
-            }
-        }
-    
-        private List<String[]> loadScores() {
-            List<String[]> scores = new ArrayList<>();
-            
-            try (BufferedReader reader = 
-                    new BufferedReader(new FileReader("leaderboard.txt"))) {
-                
-                String line;
-                
-                while ((line = reader.readLine()) != null) {
-                    String[] parts = line.split(",", 2);
-                    
-                    if (parts.length != 2) {
-                        continue;
-                    }
-                    
-                    try{
-                        String username = parts[0].trim();
-                        int score = Integer.parseInt(parts[1].trim());
-                        
-                        scores.add(new String[]{
-                            username, String.valueOf(score)
-                        });
-                    } catch (NumberFormatException e){
-                        //skip invalid score entries
-                    }
+            try {
+                List<ScoreRepository.ScoreEntry> scores =
+                    new ScoreRepository(Path.of("leaderboard.txt")).load();
+                scores.sort((first, second) -> Integer.compare(second.score(), first.score()));
+                for (int i = 0; i < Math.min(10, scores.size()); i++) {
+                    ScoreRepository.ScoreEntry entry = scores.get(i);
+                    model.addRow(new Object[]{i + 1, entry.username(), entry.score()});
                 }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            
-            scores.sort((first, second) ->
-                Integer.compare(
-                    Integer.parseInt(second[1]),
-                    Integer.parseInt(first[1])
-                )
-            );
-            
-            return scores;
+            } catch (IOException e) { e.printStackTrace(); }
         }
-        
+
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
