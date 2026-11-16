@@ -52,7 +52,7 @@ public class Asteroid extends Entity {
         }
     }
     /**
-     * Marks this asteroid as exploded and starts its removal timer. Calling
+     * Marks this asteroid as exploded and starts its removal timer; calling
      * this method again does not restart the timer.
      */
     public void explode() {
@@ -169,7 +169,6 @@ public class Asteroid extends Entity {
     }
     /**
      * Calculates the score using integer division of 1000 by the radius.
-     * Speed is currently not used in the calculation.
      *
      * @param radius radius used to calculate the score; should be an integer
      * @param speed asteroid speed, currently unused; should be an integer

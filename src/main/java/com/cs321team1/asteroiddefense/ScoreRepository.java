@@ -13,11 +13,19 @@ final class ScoreRepository {
 
     private final Path path;
 
-    // Creates a new score repository with the given file path
+    /**
+     * Creates a new score repository with the given file path
+     * @param path given file path for the new score repository
+     */
     ScoreRepository(Path path) {
         this.path = Objects.requireNonNull(path);
     }
-
+    /**
+     * 
+     * @param username player's username
+     * @param score final score
+     * @throws IOException error exception if file not found
+     */
     void append(String username, int score) throws IOException {
         // Remove any chars in the username that might give us issues with parsing
         String name = username
