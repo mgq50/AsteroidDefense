@@ -46,7 +46,7 @@ public class Player implements KeyListener {
 
     /**
      * Attempts to shoot when Space is pressed, discarding any resulting
-     * projectile. The ship's firing cooldown still applies.
+     * projectile. The ship's firing cool-down still applies.
      *
      * @param e key event to process
      */
@@ -100,16 +100,16 @@ public class Player implements KeyListener {
 
     /**
      * Attempts a shot and discards the resulting projectile, if any. A
-     * successful attempt still starts the spaceship's firing cooldown.
+     * successful attempt still starts the spaceship's firing cool-down.
      */
     public void attemptProjectileShot() {
         playerShip.shootProjectile();
     }
 
     /**
-     * Attempts to create a projectile using the spaceship's firing cooldown.
+     * Attempts to create a projectile using the spaceship's firing cool-down.
      *
-     * @return the new projectile, or {@code null} while the ship is on cooldown
+     * @return the new projectile, or {@code null} while the ship is on cool-down
      */
     public Projectile shootProjectile() {
         return playerShip.shootProjectile();

@@ -2,7 +2,7 @@ package com.cs321team1.asteroiddefense;
 
 /**
  * The player's horizontally moving ship. It creates projectiles subject to a
- * firing cooldown, and the game manages the projectiles after they are created.
+ * firing cool-down, and the game manages the projectiles after they are created.
  */
 public class Spaceship extends Entity {
 
@@ -15,14 +15,14 @@ public class Spaceship extends Entity {
 
     /**
      * Creates a ship with a default firing rate of three shots per second and
-     * projectile radius of five.
+     * projectile radius of five; Units are in pixels.
      *
-     * @param x initial horizontal position
-     * @param y initial vertical position
-     * @param velocity horizontal displacement per move
-     * @param RightXBoundVal maximum horizontal position
-     * @param LeftXBoundVal minimum horizontal position
-     * @param projectileVelocity vertical speed of created projectiles
+     * @param x Initial horizontal position
+     * @param y Initial vertical position
+     * @param velocity Horizontal displacement per move
+     * @param RightXBoundVal Maximum horizontal position
+     * @param LeftXBoundVal Minimum horizontal position
+     * @param projectileVelocity Vertical speed of created projectiles
      */
     public Spaceship(
         final int x,
@@ -44,55 +44,69 @@ public class Spaceship extends Entity {
         timeSinceLastShot = 0;
     }
 
-    /** @return the configured number of shots per second */
+    /**
+     * 
+     * @return The allowed fire rate of the ship
+     */
     public int getFireRate() {
         return fireRate;
     }
 
-    /** @return the left horizontal movement bound */
+    /**
+     * 
+     * @return The leftmost bound for the spaceship
+     */
     public int getLeftXBound() {
         return LeftXBound;
     }
 
-    /** @return the radius assigned to new projectiles */
+    /**
+     * 
+     * @return The constant radius of a projectile
+     */
     public int getProjectileRadius() {
         return projectileRadius;
     }
 
-    /** @return the speed assigned to new projectiles */
+    /**
+     * 
+     * @return The projectile speed fired from the ship
+     */
     public int getProjectileSpeed() {
         return projectileSpeed;
     }
 
-    /** @return the right horizontal movement bound */
+    /**
+     * 
+     * @return The rightmost bound for the spaceship
+     */
     public int getRightXBound() {
         return RightXBound;
     }
-
-    /** @return the horizontal displacement per move */
+    /**
+     * 
+     * @return the horizontal displacement per move
+     */
     public int getSpeed() {
         return speed;
     }
 
-    /** @return the horizontal position */
+    /**
+     * 
+     * @return The current x position of the ship
+     */
     public int getXPosition() {
         return xPosition;
     }
 
-    /** @return the vertical position */
+    /**
+     * 
+     * @return The current y position of the ship. This should stay constant
+     */
     public int getYPosition() {
         return yPosition;
     }
-
-    /* don't need for Spaceship class
-    public void setRadius(int r){
-        radius = r;
-    }
-    public int getRadius(){
-        return radius;
-    }
-    */
-
+    
     /**
      * Moves horizontally by the ship's speed, clamping to the bound in the
      * chosen direction.
@@ -121,7 +135,7 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * Sets the firing rate used to calculate the cooldown for future shots.
+     * Sets the firing rate used to calculate the cool-down for future shots.
      *
      * @param rate shots per second, which must not be zero
      */
@@ -129,12 +143,18 @@ public class Spaceship extends Entity {
         fireRate = rate;
     }
 
-    /** @param bound new left horizontal movement bound */
+    /**
+     * 
+     * @param bound new left horizontal movement bound
+     */
     public void setLeftXBound(final int bound) {
         LeftXBound = bound;
     }
 
-    /** @param radius radius to assign to new projectiles */
+    /**
+     * 
+     * @param radius radius to assign to new projectiles
+     */
     public void setProjectileRadius(final int radius) {
         projectileRadius = radius;
     }
@@ -166,9 +186,9 @@ public class Spaceship extends Entity {
 
     /**
      * Creates a projectile at the ship's vertical position and four units left
-     * of its horizontal position if the firing cooldown has elapsed.
+     * of its horizontal position if the firing cool-down has elapsed.
      *
-     * @return a new projectile, or {@code null} if the ship is on cooldown
+     * @return a new projectile, or {@code null} if the ship is on cool-down
      * @throws ArithmeticException if the firing rate is zero
      */
     public Projectile shootProjectile() {

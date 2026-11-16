@@ -51,7 +51,7 @@ public class AsteroidContainer {
         YBottomOfScreen = bottomScreenY;
         spawner = new AsteroidSpawner(
             //creates the class AsteroidSpawner with necessary values 
-            //so we can call for a new asteroid to spawn whenver we need
+            //so we can call for a new asteroid to spawn whenver we need it
             minVelocity,
             maxVelocity,
             LXBND,
@@ -83,10 +83,10 @@ public class AsteroidContainer {
     /**
      * Returns a shallow snapshot of the current asteroid list.
      *
-     * @return a new list containing the current asteroid objects
+     * @return a new shallow list containing the current asteroid objects
      */
     public synchronized ArrayList<Asteroid> getAsteroidList() {
-        return new ArrayList<Asteroid>(asteroidList);
+        return new ArrayList<>(asteroidList);
     }
 
     /**
@@ -134,7 +134,10 @@ public class AsteroidContainer {
         asteroidList.removeIf(Asteroid::shouldBeRemoved);
         return projectileList;
     }
-
+    /**
+     * Allows other functions to tell the program to start spawning asteroids
+     * on the scheduled interval
+     */
     public void startSpawning() {
         if (spawningStarted) {
             System.out.println("WARNING: called startSpawning() twice.");
@@ -177,7 +180,10 @@ public class AsteroidContainer {
             TimeUnit.NANOSECONDS
         );
     }
-
+    /**
+     * Allows other functions to tell the program to stop spawning asteroids
+     * on the scheduled interval
+     */
     public void stopSpawning() {
         if (spawnTimer != null) {
             spawnTimer.shutdownNow();
@@ -191,6 +197,7 @@ public class AsteroidContainer {
      * removes exploded asteroids whose explosion delay has elapsed.
      *
      * @return the number of unexploded asteroids that reached the bottom
+     * each one that reached the bottom reduces the number of lives the player has
      */
     public synchronized int updateAsteroidPositions() {
         int hits = 0;
