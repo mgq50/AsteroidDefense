@@ -15,14 +15,10 @@ public class AsteroidContainer {
     private final double MAX_SPAWN_RATE = 0.95;
     private final double SPAWN_RATE_INCREMENT = 0.05;
     private final long DIFFICULTY_INTERVAL_SECONDS = 15;
-
     private long gameStartTime;
     private boolean spawningStarted = false;
-
-    int minSpeed, maxSpeed; // probably can delete
     int LeftXBound;
     int RightXBound;
-    int YTopOfScreen;
     int YBottomOfScreen;
 
     // Bounds used for the radii of newly spawned asteroids.
@@ -50,13 +46,12 @@ public class AsteroidContainer {
         final int topScreenY,
         final int bottomScreenY
     ) {
-        minSpeed = minVelocity;
-        maxSpeed = maxVelocity;
         LeftXBound = LXBND;
         RightXBound = RXBND;
-        YTopOfScreen = topScreenY;
         YBottomOfScreen = bottomScreenY;
         spawner = new AsteroidSpawner(
+            //creates the class AsteroidSpawner with necessary values 
+            //so we can call for a new asteroid to spawn whenver we need
             minVelocity,
             maxVelocity,
             LXBND,
