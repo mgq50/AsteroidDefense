@@ -45,7 +45,7 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @return The allowed fire rate of the ship
      */
     public int getFireRate() {
@@ -53,7 +53,7 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @return The leftmost bound for the spaceship
      */
     public int getLeftXBound() {
@@ -61,7 +61,7 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @return The constant radius of a projectile
      */
     public int getProjectileRadius() {
@@ -69,7 +69,7 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @return The projectile speed fired from the ship
      */
     public int getProjectileSpeed() {
@@ -77,14 +77,15 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @return The rightmost bound for the spaceship
      */
     public int getRightXBound() {
         return RightXBound;
     }
+
     /**
-     * 
+     *
      * @return the horizontal displacement per move
      */
     public int getSpeed() {
@@ -92,7 +93,7 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @return The current x position of the ship
      */
     public int getXPosition() {
@@ -100,13 +101,13 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @return The current y position of the ship. This should stay constant
      */
     public int getYPosition() {
         return yPosition;
     }
-    
+
     /**
      * Moves horizontally by the ship's speed, clamping to the bound in the
      * chosen direction.
@@ -144,7 +145,7 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @param bound new left horizontal movement bound
      */
     public void setLeftXBound(final int bound) {
@@ -152,7 +153,7 @@ public class Spaceship extends Entity {
     }
 
     /**
-     * 
+     *
      * @param radius radius to assign to new projectiles
      */
     public void setProjectileRadius(final int radius) {

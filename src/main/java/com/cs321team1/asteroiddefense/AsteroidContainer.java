@@ -50,7 +50,7 @@ public class AsteroidContainer {
         RightXBound = RXBND;
         YBottomOfScreen = bottomScreenY;
         spawner = new AsteroidSpawner(
-            //creates the class AsteroidSpawner with necessary values 
+            //creates the class AsteroidSpawner with necessary values
             //so we can call for a new asteroid to spawn whenver we need it
             minVelocity,
             maxVelocity,
@@ -68,15 +68,13 @@ public class AsteroidContainer {
      */
     public void addAsteroid() {
         Asteroid newAsteroid;
-        int failureCounter = 0;
-        while (failureCounter < 15) {
+
+        for (int fail = 0; fail < 15; fail++) {
             newAsteroid = spawner.spawnAsteroid();
-            final boolean success = canPlaceAsteroid(newAsteroid);
-            if (success == true) {
+            if (canPlaceAsteroid(newAsteroid)) {
                 asteroidList.add(newAsteroid);
                 return;
             }
-            failureCounter++;
         }
     }
 
@@ -94,46 +92,43 @@ public class AsteroidContainer {
      * asteroids. Removes the projectiles that caused those explosions and any
      * asteroids whose explosion delay has elapsed.
      *
-     * @param projectileList projectiles to check and modify in place
-     * @param player player whose score is updated for asteroid hits
-     * @return the same projectile list, with projectiles that newly exploded
-     *     an asteroid removed
+     * @param projectileList the list of projectiles to check for collisions
+     * @param player the player whose score is updated for each asteroid hit
+     * @return the updated list of projectiles after removing those that hit
+     * asteroids
      */
     public ArrayList<Projectile> processProjectileCollisions(
         final ArrayList<Projectile> projectileList,
         final Player player
     ) {
         int collisionIdx;
+        int points;
+        Asteroid asteroid;
 
-        final ArrayList<Integer> Projectile2DeleteIdxs = new ArrayList<>();
+        final ArrayList<Integer> projectileIdxsToRemove = new ArrayList<>();
 
-        for (
-            int projectileIdx = 0;
-            projectileIdx < projectileList.size();
-            projectileIdx++
-        ) {
+        for (int projIdx = 0; projIdx < projectileList.size(); projIdx++) {
             collisionIdx = projectileList
-                .get(projectileIdx)
+                .get(projIdx)
                 .findCollidingAsteroidIndex(asteroidList);
-            if (collisionIdx != -1) {
-                final Asteroid asteroid = asteroidList.get(collisionIdx);
 
-                if (!asteroid.isExploded()) {
-                    final int points = (int) asteroid.getScore();
+            if (collisionIdx == -1) continue;
 
-                    player.setScore(player.getScore() + points);
+            asteroid = asteroidList.get(collisionIdx);
+            if (asteroid.isExploded()) continue;
 
-                    asteroid.explode();
-                    Projectile2DeleteIdxs.add(projectileIdx);
-                }
-            }
+            points = (int) asteroid.getScore();
+            player.setScore(player.getScore() + points);
+            asteroid.explode();
+            projectileIdxsToRemove.add(projIdx);
         }
-        for (int idx = Projectile2DeleteIdxs.size() - 1; idx >= 0; idx--) {
-            projectileList.remove((int) Projectile2DeleteIdxs.get(idx));
+        for (int idx = projectileIdxsToRemove.size() - 1; idx >= 0; idx--) {
+            projectileList.remove((int) projectileIdxsToRemove.get(idx));
         }
         asteroidList.removeIf(Asteroid::shouldBeRemoved);
         return projectileList;
     }
+
     /**
      * Allows other functions to tell the program to start spawning asteroids
      * on the scheduled interval
@@ -153,33 +148,6 @@ public class AsteroidContainer {
         scheduleNextAsteroid();
     }
 
-    private void scheduleNextAsteroid() {
-        if (spawnTimer == null || spawnTimer.isShutdown()) {
-            return;
-        }
-
-        long elapsedSeconds = TimeUnit.NANOSECONDS.toSeconds(
-            System.nanoTime() - gameStartTime
-        );
-
-        long difficultyLevel = elapsedSeconds / DIFFICULTY_INTERVAL_SECONDS;
-
-        SpawnRate = Math.min(
-            MAX_SPAWN_RATE, GameRules.SPAWN_INTERVAL + difficultyLevel * SPAWN_RATE_INCREMENT
-        );
-
-        long spawningInterval = (long) ((1.0 / SpawnRate) *
-            1_000_000_000L);
-
-        spawnTimer.schedule(
-            () -> {
-                addAsteroid();
-                scheduleNextAsteroid();
-            },
-            spawningInterval,
-            TimeUnit.NANOSECONDS
-        );
-    }
     /**
      * Allows other functions to tell the program to stop spawning asteroids
      * on the scheduled interval
@@ -211,52 +179,78 @@ public class AsteroidContainer {
                 continue;
             }
 
-            if (!asteroid.isExploded()) {
-                asteroid.move();
+            if (asteroid.isExploded()) {
+                continue;
+            }
 
-                if (asteroid.getYPosition() >= YBottomOfScreen) {
-                    iterator.remove();
-                    hits++;
-                }
-                if (asteroid.getXPosition() >= RightXBound){
-                    asteroid.setXPosition(RightXBound);//if the asteroid hits the right bound, set its Xposition there and reverse direction
-                    asteroid.setXSpeed(-1*asteroid.getXSpeed());
-                }
-                else if (asteroid.getXPosition() <= LeftXBound){
-                    asteroid.setXPosition(LeftXBound);//if the asteroid hits the left bound, set its Xposition there and reverse direction
-                    asteroid.setXSpeed(-1*asteroid.getXSpeed());
-                }
+            asteroid.move();
+
+            if (asteroid.getYPosition() >= YBottomOfScreen) {
+                iterator.remove();
+                hits++;
+            }
+
+            if (asteroid.getXPosition() >= RightXBound) {
+                /* if the asteroid hits the right bound,
+                set its Xposition there and reverse direction */
+                asteroid.setXPosition(RightXBound);
+                asteroid.setXSpeed(-1 * asteroid.getXSpeed());
+            } else if (asteroid.getXPosition() <= LeftXBound) {
+                /* if the asteroid hits the left bound,
+                set its Xposition there and reverse direction */
+                asteroid.setXPosition(LeftXBound);
+                asteroid.setXSpeed(-1 * asteroid.getXSpeed());
             }
         }
 
         return hits;
     }
 
-    /**
-     * Checks whether a candidate asteroid is separate from all existing
-     * asteroids. Touching edges also prevent placement.
-     *
-     * @param newAsteroid candidate to check
-     * @return {@code true} if the candidate can be placed
-     */
     private boolean canPlaceAsteroid(final Asteroid newAsteroid) {
         final int xPosition = newAsteroid.getXPosition();
         final int yPosition = newAsteroid.getYPosition();
         final int radius = newAsteroid.getRadius();
-        double dx, dy, totalD;
-        for (
-            int asteroidIdx = 0;
-            asteroidIdx < asteroidList.size();
-            asteroidIdx++
-        ) {
-            dx = xPosition - asteroidList.get(asteroidIdx).getXPosition();
-            dy = yPosition - asteroidList.get(asteroidIdx).getYPosition();
-            totalD = Math.sqrt(dx * dx + dy * dy);
+        double dx, dy, distance;
 
-            if (totalD <= radius + asteroidList.get(asteroidIdx).getRadius()) {
+        for (final Asteroid asteroid : asteroidList) {
+            dx = xPosition - asteroid.getXPosition();
+            dy = yPosition - asteroid.getYPosition();
+            distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance <= radius + asteroid.getRadius()) {
                 return false;
             }
         }
         return true;
+    }
+
+    private void scheduleNextAsteroid() {
+        if (spawnTimer == null || spawnTimer.isShutdown()) {
+            return;
+        }
+
+        final long elapsedSeconds = TimeUnit.NANOSECONDS.toSeconds(
+            System.nanoTime() - gameStartTime
+        );
+
+        final long difficultyLevel =
+            elapsedSeconds / DIFFICULTY_INTERVAL_SECONDS;
+
+        SpawnRate = Math.min(
+            MAX_SPAWN_RATE,
+            GameRules.SPAWN_INTERVAL + difficultyLevel * SPAWN_RATE_INCREMENT
+        );
+
+        final long spawningInterval = (long) ((1.0 / SpawnRate) *
+            1_000_000_000L);
+
+        spawnTimer.schedule(
+            () -> {
+                addAsteroid();
+                scheduleNextAsteroid();
+            },
+            spawningInterval,
+            TimeUnit.NANOSECONDS
+        );
     }
 }

@@ -1,18 +1,10 @@
 package com.cs321team1.asteroiddefense;
 
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
+/** Holds the player's lives, score, and spaceship. */
+public class Player {
 
-/**
- * Holds the player's lives, score, and spaceship. Gameplay uses
- * {@link #shootProjectile()} to obtain projectiles for the game panel, but the
- * legacy key listener attempts a shot but does not retain its projectile.
- */
-public class Player implements KeyListener {
-
-    public int lives;
-    public int score;
-    public char input;
+    private int lives;
+    private int score;
 
     private final Spaceship playerShip;
 
@@ -44,39 +36,6 @@ public class Player implements KeyListener {
         return score;
     }
 
-    /**
-     * Attempts to shoot when Space is pressed, discarding any resulting
-     * projectile. The ship's firing cool-down still applies.
-     *
-     * @param e key event to process
-     */
-    @Override
-    public void keyPressed(final KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_SPACE) {
-            playerShip.shootProjectile();
-        }
-    }
-
-    /**
-     * Ignores key releases.
-     *
-     * @param e key release event
-     */
-    @Override
-    public void keyReleased(final KeyEvent e) {
-        //Not needed here
-    }
-
-    /**
-     * Ignores typed-key events.
-     *
-     * @param e typed-key event
-     */
-    @Override
-    public void keyTyped(final KeyEvent e) {
-        //Not needed here
-    }
-
     /** @param numLives new number of lives */
     public void setLives(final int numLives) {
         lives = numLives;
@@ -96,14 +55,6 @@ public class Player implements KeyListener {
     public void setShipPosition(final int x, final int y) {
         playerShip.setXPosition(x);
         playerShip.setYPosition(y);
-    }
-
-    /**
-     * Attempts a shot and discards the resulting projectile, if any. A
-     * successful attempt still starts the spaceship's firing cool-down.
-     */
-    public void attemptProjectileShot() {
-        playerShip.shootProjectile();
     }
 
     /**

@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.Objects;
+
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -34,10 +35,7 @@ public class MenuPanel extends JPanel {
 
     private BufferedImage background;
     private BufferedImage title;
-    private BufferedImage startButton;
-    private BufferedImage hoveredButton;
     private JTextField usernameField;
-    private Font menuFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
 
     /**
      * Creates the menu, loads its images, and connects the start button.
@@ -48,6 +46,9 @@ public class MenuPanel extends JPanel {
      */
     public MenuPanel(final Runnable onStartGame) {
         Objects.requireNonNull(onStartGame, "onStartGame");
+        BufferedImage startButton = null;
+        BufferedImage hoveredButton = null;
+        Font menuFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
 
         // Getting asset files
         try {
@@ -83,7 +84,7 @@ public class MenuPanel extends JPanel {
         setLayout(new GridBagLayout());
 
         //Username label
-        JLabel usernameLabel = new JLabel("ENTER USERNAME");
+        final JLabel usernameLabel = new JLabel("ENTER USERNAME");
         usernameLabel.setForeground(Color.WHITE);
         usernameLabel.setFont(menuFont.deriveFont(20f));
 
@@ -100,7 +101,7 @@ public class MenuPanel extends JPanel {
         usernameField.setBorder(BorderFactory.createLineBorder(Color.CYAN, 2));
 
         //Place username controls above the start button
-        JPanel usernamePanel = new JPanel();
+        final JPanel usernamePanel = new JPanel();
         usernamePanel.setLayout(new BoxLayout(usernamePanel, BoxLayout.Y_AXIS));
         usernamePanel.setOpaque(false);
 
@@ -116,7 +117,7 @@ public class MenuPanel extends JPanel {
         usernamePanel.add(usernameField);
 
         //position the entire username section
-        GridBagConstraints usernamePanelGbc = new GridBagConstraints();
+        final GridBagConstraints usernamePanelGbc = new GridBagConstraints();
         usernamePanelGbc.gridx = 0;
         usernamePanelGbc.gridy = 0;
         usernamePanelGbc.weightx = 1.0;
@@ -160,7 +161,7 @@ public class MenuPanel extends JPanel {
         start.addActionListener(event -> onStartGame.run());
 
         // Layout stuff
-        GridBagConstraints constraints = new GridBagConstraints();
+        final GridBagConstraints constraints = new GridBagConstraints();
         constraints.gridx = 0;
         constraints.gridy = 1;
         constraints.weightx = 1.0;
@@ -172,7 +173,7 @@ public class MenuPanel extends JPanel {
         add(start, constraints);
 
         //Create reset leaderboard button
-        JButton resetLeaderboardButton = new JButton("Reset Leaderboard");
+        final JButton resetLeaderboardButton = new JButton("Reset Leaderboard");
 
         resetLeaderboardButton.setFont(menuFont.deriveFont(14f));
         resetLeaderboardButton.setForeground(Color.BLACK);
@@ -187,7 +188,7 @@ public class MenuPanel extends JPanel {
         resetLeaderboardButton.setMargin(new Insets(6, 12, 6, 12));
 
         //position in the top right corner
-        GridBagConstraints resetGbc = new GridBagConstraints();
+        final GridBagConstraints resetGbc = new GridBagConstraints();
         resetGbc.gridx = 0;
         resetGbc.gridy = 0;
         resetGbc.weightx = 1.0;
@@ -198,8 +199,8 @@ public class MenuPanel extends JPanel {
         add(resetLeaderboardButton, resetGbc);
 
         //clear the leaderboard when clicked
-        resetLeaderboardButton.addActionListener(evennt -> {
-            int choice = JOptionPane.showConfirmDialog(
+        resetLeaderboardButton.addActionListener(event -> {
+            final int choice = JOptionPane.showConfirmDialog(
                 this,
                 "Are you sure you want to erase all leaderboard scores?",
                 "Reset Leaderboard",
@@ -207,23 +208,29 @@ public class MenuPanel extends JPanel {
                 JOptionPane.WARNING_MESSAGE
             );
 
-            if (choice == JOptionPane.YES_OPTION) {
-                try {
-                    new ScoreRepository(Path.of("leaderboard.txt")).clear();
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "Leaderboard has been reset."
-                    );
-                } catch (IOException e) {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "Could not reset the leaderboard: " + e.getMessage(),
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE
-                    );
-                }
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            try {
+                new ScoreRepository(Path.of("leaderboard.txt")).clear();
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Leaderboard has been reset."
+                );
+            } catch (final IOException e) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Could not reset the leaderboard: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
             }
         });
+    }
+
+    public String getUsername() {
+        return usernameField.getText().trim();
     }
 
     /**
@@ -244,9 +251,5 @@ public class MenuPanel extends JPanel {
             // Paint the title
             g.drawImage(title, 150, 50, 600, 200, this);
         }
-    }
-
-    public String getUsername() {
-        return usernameField.getText().trim();
     }
 }

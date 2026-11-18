@@ -7,6 +7,7 @@ import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
+
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
@@ -16,6 +17,13 @@ import javax.swing.SwingUtilities;
  */
 public class PlayGame {
 
+    /**
+     * Schedules creation of the game window on Swing's event dispatch thread.
+     * @param args command-line arguments, currently unused
+     */
+    public static void main(final String[] args) {
+        SwingUtilities.invokeLater(() -> new PlayGame().launchGame());
+    }
     private final GameFrame gameFrame = new GameFrame();
     private final CardLayout cards = new CardLayout();
     private final JPanel container = new JPanel(cards);
@@ -32,25 +40,32 @@ public class PlayGame {
     );
     private GameState state = GameState.MENU;
     private String username = "Player";
+
     private boolean scoreSavedForCurrentGame = false;
+
     private final ScoreRepository scores = new ScoreRepository(
         Path.of("leaderboard.txt")
     );
 
     /**
-     * Schedules creation of the game window on Swing's event dispatch thread.
-     *
-     * @param args command-line arguments, currently unused
+     * Gets for current game state.
+     * @return GameState enum (MENU, PLAYING, PAUSED, GAME_OVER)
      */
-    public static void main(final String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            final PlayGame game = new PlayGame();
-            game.launchGame();
-        });
+    public GameState getState() {
+        return this.state;
     }
 
     /**
-     * Starts the game by creating a new GamePanel and GameFrame, and making the frame visible.
+     * Gets username of current player.
+     * @return username of player
+     */
+    public String getUsername() {
+        return username;
+    }
+
+    /**
+     * Starts the game by creating a new GamePanel and GameFrame, and making the
+     * frame visible.
      */
     public void launchGame() {
         container.setPreferredSize(
@@ -60,17 +75,17 @@ public class PlayGame {
         gameFrame.addWindowFocusListener(
             new WindowAdapter() {
                 @Override
-                public void windowLostFocus(WindowEvent event) {
+                public void windowLostFocus(final WindowEvent event) {
                     gamePanel.resetInput();
                 }
             }
         );
 
         // Add panels to main panel
-        container.add(menuPanel, "MENU");
-        container.add(gamePanel, "PLAYING");
-        container.add(gameOverPanel, "GAME_OVER");
-        container.add(leaderboardPanel, "LEADERBOARD");
+        container.add(menuPanel, GameState.MENU.card());
+        container.add(gamePanel, GameState.PLAYING.card());
+        container.add(gameOverPanel, GameState.GAME_OVER.card());
+        container.add(leaderboardPanel, GameState.LEADERBOARD.card());
 
         // Add main panel to frame
         gameFrame.setContentPane(container);
@@ -81,18 +96,11 @@ public class PlayGame {
     }
 
     /**
-     * Getter for current game state.
-     * @return GameState enum (MENU, PLAYING, PAUSED, GAME_OVER)
+     * Updates the game state and display. If the new state is GAME_OVER,
+     * the current score is saved to the leaderboard.
+     * @param requested the new state to set
      */
-    public GameState getState() {
-        return this.state;
-    }
-
-    /**
-     * Updates the game state and display.
-     * @param requested the new state
-     */
-    public void setState(GameState requested) {
+    public void setState(final GameState requested) {
         Objects.requireNonNull(requested, "state");
         if (requested == GameState.PAUSED && !state.isGameplay()) {
             return;
@@ -101,13 +109,20 @@ public class PlayGame {
             scoreSavedForCurrentGame = false;
             gamePanel.startNewGame();
         }
+
+        // Update the state and adjust the game panel accordingly
         state = requested;
         gamePanel.setPaused(state == GameState.PAUSED);
         gamePanel.setActive(state.isGameplay());
+
         if (state == GameState.GAME_OVER) {
             if (!scoreSavedForCurrentGame) {
-                appendScoreToFile(gamePanel.getScore());
-                scoreSavedForCurrentGame = true;
+                try {
+                    scores.append(username, gamePanel.getScore());
+                    scoreSavedForCurrentGame = true;
+                } catch (final IOException e) {
+                    e.printStackTrace();
+                }
             }
             gameOverPanel.setScore(gamePanel.getScore());
         } else if (state == GameState.LEADERBOARD) {
@@ -116,40 +131,21 @@ public class PlayGame {
         cards.show(container, state.card());
     }
 
+    /**
+     * Toggles the game state between PLAYING and PAUSED. If the current state
+     * is not PLAYING or PAUSED, this method does nothing.
+     */
+    public void togglePause() {
+        if (!state.isGameplay()) return;
+
+        setState(
+            state == GameState.PLAYING ? GameState.PAUSED : GameState.PLAYING
+        );
+    }
+
     private void startFromMenu() {
-        String enteredUsername = menuPanel.getUsername();
+        final String enteredUsername = menuPanel.getUsername();
         username = enteredUsername.isEmpty() ? "Player" : enteredUsername;
         setState(GameState.PLAYING);
-    }
-
-    public boolean compareScore(int score) {
-        try {
-            return scores.isHighScore(score);
-        } catch (IOException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    public void appendScoreToFile(int score) {
-        try {
-            scores.append(username, score);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void togglePause() {
-        if (state.isGameplay()) {
-            setState(
-                state == GameState.PLAYING
-                    ? GameState.PAUSED
-                    : GameState.PLAYING
-            );
-        }
-    }
-
-    public String getUsername() {
-        return username;
     }
 }

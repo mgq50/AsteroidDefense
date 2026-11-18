@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Objects;
+
 import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
@@ -104,24 +105,12 @@ public class GamePanel extends JPanel {
         gameTimer = new Timer(GameRules.TICK_MILLIS, event -> updateGame());
     }
 
-    /** @return the current player's score */
+    /**
+     * Gets the current player's score. This is used by {@link PlayGame} to save
+     * the score to the leaderboard when the game ends.
+     * @return the current player's score */
     public int getScore() {
         return player.getScore();
-    }
-
-    /** @return whether the fire key is held */
-    public boolean isFireHeld() {
-        return fireHeld;
-    }
-
-    /** @return whether the left arrow or A key is held */
-    public boolean isLeftHeld() {
-        return leftHeld || aHeld;
-    }
-
-    /** @return whether the right arrow or D key is held */
-    public boolean isRightHeld() {
-        return rightHeld || dHeld;
     }
 
     /** Resets all held gameplay keys on screen changes and focus loss. */
@@ -305,13 +294,6 @@ public class GamePanel extends JPanel {
         }
     }
 
-    /**
-     * Binds a window-scoped Swing keystroke to an action.
-     *
-     * @param keystroke Swing keystroke description
-     * @param actionName key used to register the action
-     * @param action action to invoke when the keystroke occurs
-     */
     private void bindKey(
         final String keystroke,
         final String actionName,
@@ -332,12 +314,14 @@ public class GamePanel extends JPanel {
         );
     }
 
-    /**
-     * Loads an image from the classpath's images directory.
-     *
-     * @param name image resource filename
-     * @return the decoded image, or {@code null} if it cannot be loaded or decoded
-     */
+    private boolean isLeftHeld() {
+        return leftHeld || aHeld;
+    }
+
+    private boolean isRightHeld() {
+        return rightHeld || dHeld;
+    }
+
     private BufferedImage loadImage(final String name) {
         try {
             return ImageIO.read(getClass().getResource("/images/" + name));
@@ -347,10 +331,6 @@ public class GamePanel extends JPanel {
         }
     }
 
-    /**
-     * Advances one active, unpaused game tick: processes input, moves entities,
-     * resolves collisions and lives, and notifies the owner on game over.
-     */
     private void updateGame() {
         // Also guards against timer events queued just before a state change.
         if (!active || paused) {
@@ -363,7 +343,7 @@ public class GamePanel extends JPanel {
         } else if (isRightHeld() && !isLeftHeld()) {
             playerShip.move(true);
         }
-        if (isFireHeld()) {
+        if (fireHeld) {
             final Projectile projectile = player.shootProjectile();
             if (projectile != null) {
                 projectiles.add(projectile);
@@ -398,7 +378,6 @@ public class GamePanel extends JPanel {
         repaint();
     }
 
-    /** Updates horizontal ship bounds for the panel width and clamps its position. */
     private void updateShipBounds() {
         final int width = getWidth() > 0 ? getWidth() : GameRules.WIDTH;
         final Spaceship playerShip = player.getPlayerShip();
@@ -411,7 +390,6 @@ public class GamePanel extends JPanel {
         );
     }
 
-    /** Runs the game timer only while the panel is active and not paused. */
     private void updateTimer() {
         if (active && !paused) {
             gameTimer.start();
