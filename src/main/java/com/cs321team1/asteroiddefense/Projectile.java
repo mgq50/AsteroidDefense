@@ -32,27 +32,25 @@ public class Projectile extends Entity {
      * Finds the first asteroid whose collision circle overlaps or touches this
      * projectile's circle. Exploded asteroids are not excluded from this check.
      *
-     * @param AsteroidArray asteroids to check in list order
+     * @param asteroids asteroids to check in list order
      * @return index of the first collision, or {@code -1} if none is found
      */
-    public int findCollidingAsteroidIndex(
-        final ArrayList<Asteroid> AsteroidArray
-    ) {
+    public int findCollidingAsteroidIndex(final ArrayList<Asteroid> asteroids) {
         int dx;
         int dy;
-        double totalD;
-        for (
-            int AsteroidIdx = 0;
-            AsteroidIdx < AsteroidArray.size();
-            AsteroidIdx++
-        ) {
-            dx = xPosition - AsteroidArray.get(AsteroidIdx).getXPosition();
-            dy = yPosition - AsteroidArray.get(AsteroidIdx).getYPosition();
-            totalD = Math.sqrt(dx * dx + dy * dy);
+        double distance;
+        Asteroid asteroid;
 
-            if (totalD <= radius + AsteroidArray.get(AsteroidIdx).getRadius()) {
-                //if the total distance between the projectile and any asteroid is less than the sum of their radii, it is a collision
-                return AsteroidIdx; //return the index
+        for (int index = 0; index < asteroids.size(); index++) {
+            asteroid = asteroids.get(index);
+            dx = xPosition - asteroid.getXPosition();
+            dy = yPosition - asteroid.getYPosition();
+            distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance <= radius + asteroid.getRadius()) {
+                //if the total distance between the projectile and any asteroid
+                // is less than the sum of their radii, it is a collision
+                return index;
             }
         }
         return -1; //no collisions found

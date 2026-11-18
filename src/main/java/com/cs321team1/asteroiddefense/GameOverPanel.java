@@ -12,6 +12,7 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
+
 import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -22,20 +23,31 @@ import javax.swing.SwingConstants;
 /**
  * Displays the final score and navigation controls after a game ends.
  * {@link PlayGame} updates the score before showing this panel and supplies
- * the action for the New Game button. The leaderboard button currently has
- * no action.
+ * the actions for the New Game and leaderboard buttons.
  */
 public class GameOverPanel extends JPanel {
 
+    private static void removeButtonChrome(final JButton button) {
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        button.setContentAreaFilled(false);
+        button.setOpaque(false);
+        button.setMargin(new Insets(0, 0, 0, 0));
+    }
+    private static ImageIcon scaleButtonIcon(final ImageIcon icon) {
+        return new ImageIcon(
+            icon.getImage().getScaledInstance(250, 85, Image.SCALE_SMOOTH)
+        );
+    }
+
     private BufferedImage background;
+
     private final JLabel scoreLabel;
-    private Font gameOverFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
 
-
-    public GameOverPanel(Runnable onNewGame, Runnable onLeaderboard) {
+    public GameOverPanel(final Runnable onNewGame, final Runnable onLeaderboard) {
         Objects.requireNonNull(onNewGame, "onNewGame");
         Objects.requireNonNull(onLeaderboard, "onLeaderboard");
-
+        Font gameOverFont = new Font(Font.SANS_SERIF, Font.BOLD, 24);
         // Load assets safely
         try {
             background = ImageIO.read(
@@ -105,28 +117,12 @@ public class GameOverPanel extends JPanel {
         final JButton newGameButton = new JButton();
 
         //set the button images
-        newGameButton.setIcon(
-            new ImageIcon(
-                newGameIcon
-                    .getImage()
-                    .getScaledInstance(250, 85, Image.SCALE_SMOOTH)
-            )
-        );
+        newGameButton.setIcon(scaleButtonIcon(newGameIcon));
 
-        newGameButton.setRolloverIcon(
-            new ImageIcon(
-                hoveredNewGameIcon
-                    .getImage()
-                    .getScaledInstance(250, 85, Image.SCALE_SMOOTH)
-            )
-        );
+        newGameButton.setRolloverIcon(scaleButtonIcon(hoveredNewGameIcon));
 
         //remove default swing button appearance
-        newGameButton.setBorderPainted(false);
-        newGameButton.setFocusPainted(false);
-        newGameButton.setContentAreaFilled(false);
-        newGameButton.setOpaque(false);
-        newGameButton.setMargin(new Insets(0, 0, 0, 0));
+        removeButtonChrome(newGameButton);
 
         //return to the menu when clicked
         newGameButton.addActionListener(event -> onNewGame.run());
@@ -143,30 +139,16 @@ public class GameOverPanel extends JPanel {
         final JButton leaderboardButton = new JButton();
 
         //set normal and hover images
-        leaderboardButton.setIcon(
-            new ImageIcon(
-                leaderboardIcon
-                    .getImage()
-                    .getScaledInstance(250, 85, Image.SCALE_SMOOTH)
-            )
-        );
+        leaderboardButton.setIcon(scaleButtonIcon(leaderboardIcon));
 
         leaderboardButton.setRolloverIcon(
-            new ImageIcon(
-                hoveredLeaderboardIcon
-                    .getImage()
-                    .getScaledInstance(250, 85, Image.SCALE_SMOOTH)
-            )
+            scaleButtonIcon(hoveredLeaderboardIcon)
         );
 
         leaderboardButton.setRolloverEnabled(true);
 
         //remove default swing button appearance
-        leaderboardButton.setBorderPainted(false);
-        leaderboardButton.setFocusPainted(false);
-        leaderboardButton.setContentAreaFilled(false);
-        leaderboardButton.setOpaque(false);
-        leaderboardButton.setMargin(new Insets(0, 0, 0, 0));
+        removeButtonChrome(leaderboardButton);
 
         leaderboardButton
             .getAccessibleContext()

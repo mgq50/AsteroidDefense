@@ -62,21 +62,22 @@ public class AsteroidSpawner {
      */
     public Asteroid spawnAsteroid() {
         final int randomRadius = generateRandomValue(minRadius, maxRadius);
-        int randomXPosition = 0;
         final int angle = generateRandomValue(0, 359);
         final double rotationSpeed = new Random().nextDouble() - 0.5;
+        int randomXPosition = 0;
 
-        while (true) {
+        // if the asteroid is clipping the outside of the screen, re-roll
+        // for a new X position
+        do {
             randomXPosition = generateRandomValue(LeftXBound, RightXBound);
-            if (
-                randomXPosition - randomRadius > LeftXBound &&
-                randomXPosition + randomRadius < RightXBound
-            ) {
-                break;
-            } //if the asteroid is clipping the outside of the screen, re-roll for a new X position
-        }
+        } while (
+            randomXPosition - randomRadius <= LeftXBound ||
+            randomXPosition + randomRadius >= RightXBound
+        );
+
         final int randomSpeed = generateRandomValue(minSpeed, maxSpeed);
-        final Asteroid myAsteroid = new Asteroid(
+
+        return new Asteroid(
             randomXPosition,
             YTopOfScreen,
             randomSpeed,
@@ -84,7 +85,6 @@ public class AsteroidSpawner {
             angle,
             rotationSpeed
         );
-        return myAsteroid;
     }
 
     /**
@@ -98,7 +98,6 @@ public class AsteroidSpawner {
      */
     private int generateRandomValue(final int lower, final int higher) {
         final Random randHandle = new Random();
-        final int randomValue = randHandle.nextInt(higher - lower + 1) + lower;
-        return randomValue;
+        return randHandle.nextInt(higher - lower + 1) + lower;
     }
 }
