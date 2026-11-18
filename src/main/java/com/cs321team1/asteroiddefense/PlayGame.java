@@ -48,7 +48,7 @@ public class PlayGame {
     );
 
     /**
-     * Gets for current game state.
+     * Gets the current game state.
      * @return GameState enum (MENU, PLAYING, PAUSED, GAME_OVER)
      */
     public GameState getState() {
