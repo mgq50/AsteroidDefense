@@ -112,26 +112,14 @@ public class Spaceship extends Entity {
      * Moves horizontally by the ship's speed, clamping to the bound in the
      * chosen direction.
      *
-     * @param LeftRightBool {@code true} to move right, {@code false} to move left
+     * @param moveRight {@code true} to move right, {@code false} to move left
      * @return the resulting horizontal position
      */
-    public int move(final boolean LeftRightBool) {
-        if (
-            LeftRightBool == true //going right is true
-        ) {
-            xPosition += speed;
-            if (xPosition >= RightXBound) {
-                //ensure it is not going off the right edge of the game
-                xPosition = RightXBound;
-            }
-        } else if (LeftRightBool == false) {
-            //left is false
-            xPosition -= speed;
-            if (xPosition <= LeftXBound) {
-                //ensure it is not going off the left edge of the game
-                xPosition = LeftXBound;
-            }
-        }
+    public int move(final boolean moveRight) {
+        if (moveRight)
+            xPosition = Math.min(xPosition + speed, RightXBound);
+        else
+            xPosition = Math.max(xPosition - speed, LeftXBound);
         return xPosition;
     }
 

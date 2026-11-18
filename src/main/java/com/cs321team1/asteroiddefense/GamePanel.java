@@ -12,7 +12,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Objects;
-
 import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
 import javax.swing.JComponent;
@@ -338,11 +337,11 @@ public class GamePanel extends JPanel {
         }
         updateShipBounds();
         final Spaceship playerShip = player.getPlayerShip();
-        if (isLeftHeld() && !isRightHeld()) {
-            playerShip.move(false);
-        } else if (isRightHeld() && !isLeftHeld()) {
-            playerShip.move(true);
-        }
+        final boolean left = isLeftHeld();
+        final boolean right = isRightHeld();
+
+        if (left != right) playerShip.move(right);
+
         if (fireHeld) {
             final Projectile projectile = player.shootProjectile();
             if (projectile != null) {

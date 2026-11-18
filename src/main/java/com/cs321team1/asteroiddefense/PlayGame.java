@@ -102,12 +102,14 @@ public class PlayGame {
      */
     public void setState(final GameState requested) {
         Objects.requireNonNull(requested, "state");
-        if (requested == GameState.PAUSED && !state.isGameplay()) {
-            return;
-        }
-        if (requested == GameState.PLAYING && !state.isGameplay()) {
-            scoreSavedForCurrentGame = false;
-            gamePanel.startNewGame();
+
+        if (!state.isGameplay()) {
+            if (requested == GameState.PAUSED)
+                return;
+            if (requested == GameState.PLAYING) {
+                scoreSavedForCurrentGame = false;
+                gamePanel.startNewGame();
+            }
         }
 
         // Update the state and adjust the game panel accordingly
