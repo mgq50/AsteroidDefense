@@ -21,7 +21,8 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Displays the ten highest saved score entries in a table.
+ * Displays the ten highest saved {@link ScoreRepository.ScoreEntry score entries}
+ * in a {@link JTable}.
  */
 public class LeaderboardPanel extends JPanel {
 
@@ -30,7 +31,8 @@ public class LeaderboardPanel extends JPanel {
     private final DefaultTableModel model;
 
     /**
-     * Creates the leaderboard screen and loads its initial scores.
+     * Creates the leaderboard screen and loads its initial scores with
+     * {@link #refreshLeaderboard()}.
      *
      * @param onBack action invoked when the Back button is pressed; in the game,
      *     this returns to {@link GameState#GAME_OVER}
@@ -116,8 +118,9 @@ public class LeaderboardPanel extends JPanel {
     }
 
     /**
-     * Replaces the table rows with up to ten entries from {@code leaderboard.txt}
-     * in the working directory. Entries are ranked from highest to lowest score,
+     * Uses {@link ScoreRepository#load()} to read {@code leaderboard.txt} in the
+     * working directory and replaces the table rows with up to ten entries.
+     * Entries are ranked from highest to lowest score,
      * with ties retaining their file order and ranks numbered from one.
      */
     public void refreshLeaderboard() {

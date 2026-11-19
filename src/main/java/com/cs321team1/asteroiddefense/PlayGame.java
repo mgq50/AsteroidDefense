@@ -18,7 +18,8 @@ import javax.swing.SwingUtilities;
 public class PlayGame {
 
     /**
-     * Schedules creation of the game window on Swing's event dispatch thread.
+     * Schedules creation of the game window on Swing's event dispatch thread
+     * using {@link SwingUtilities#invokeLater(Runnable)}.
      * @param args command-line arguments, currently unused
      */
     public static void main(final String[] args) {
@@ -49,7 +50,7 @@ public class PlayGame {
 
     /**
      * Gets the current game state.
-     * @return GameState enum (MENU, PLAYING, PAUSED, GAME_OVER)
+     * @return the current {@link GameState}
      */
     public GameState getState() {
         return this.state;
@@ -64,8 +65,8 @@ public class PlayGame {
     }
 
     /**
-     * Starts the game by creating a new GamePanel and GameFrame, and making the
-     * frame visible.
+     * Starts the game by registering the screens, including the
+     * {@link GamePanel}, and making the {@link GameFrame} visible.
      */
     public void launchGame() {
         container.setPreferredSize(
@@ -96,8 +97,9 @@ public class PlayGame {
     }
 
     /**
-     * Updates the game state and display. If the new state is GAME_OVER,
-     * the current score is saved to the leaderboard.
+     * Updates the game state and display. If the new state is
+     * {@link GameState#GAME_OVER}, the current score is saved to the leaderboard
+     * if it has not already been saved for the round.
      * @param requested the new state to set
      */
     public void setState(final GameState requested) {
@@ -134,8 +136,8 @@ public class PlayGame {
     }
 
     /**
-     * Toggles the game state between PLAYING and PAUSED. If the current state
-     * is not PLAYING or PAUSED, this method does nothing.
+     * Toggles between {@link GameState#PLAYING} and {@link GameState#PAUSED}.
+     * Does nothing in other states.
      */
     public void togglePause() {
         if (!state.isGameplay()) return;

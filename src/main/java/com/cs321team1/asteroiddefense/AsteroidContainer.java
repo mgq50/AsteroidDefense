@@ -29,7 +29,7 @@ public class AsteroidContainer {
     private final ArrayList<Asteroid> asteroidList = new ArrayList<>();
 
     /**
-     * Creates a container and configures its asteroid spawner.
+     * Creates a container and configures its {@link AsteroidSpawner}.
      *
      * @param minVelocity minimum asteroid speed
      * @param maxVelocity maximum asteroid speed
@@ -63,7 +63,7 @@ public class AsteroidContainer {
     }
 
     /**
-     * Attempts to spawn and add a non-overlapping asteroid, giving up after
+     * Attempts to spawn and add a non-overlapping asteroid and gives up after
      * 15 unsuccessful attempts.
      */
     public void addAsteroid() {
@@ -88,12 +88,13 @@ public class AsteroidContainer {
     }
 
     /**
-     * Processes projectile collisions, awarding points and exploding newly hit
-     * asteroids. Removes the projectiles that caused those explosions and any
-     * asteroids whose explosion delay has elapsed.
+     * Processes {@link Projectile projectile} collisions, awarding points and
+     * exploding newly hit {@link Asteroid asteroids}. Removes the projectiles
+     * that caused those explosions and any asteroids whose explosion delay has
+     * elapsed.
      *
      * @param projectileList the list of projectiles to check for collisions
-     * @param player the player whose score is updated for each asteroid hit
+     * @param player the {@link Player player} whose score is updated for each asteroid hit
      * @return the updated list of projectiles after removing those that hit
      * asteroids
      */

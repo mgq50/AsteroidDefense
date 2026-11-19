@@ -1,8 +1,9 @@
 package com.cs321team1.asteroiddefense;
 
 /**
- * The player's horizontally moving ship. It creates projectiles subject to a
- * firing cool-down, and the game manages the projectiles after they are created.
+ * The player's horizontally moving ship. It creates {@link Projectile projectiles}
+ * through {@link #shootProjectile()} subject to a firing cool-down, and the game
+ * manages the projectiles after they are created.
  */
 public class Spaceship extends Entity {
 

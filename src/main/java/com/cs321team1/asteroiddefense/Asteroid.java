@@ -3,7 +3,7 @@ package com.cs321team1.asteroiddefense;
 import java.util.Random;
 
 /**
- * This class holds the information for each individual asteroid including speed (x & y), rotation
+ * This class holds the information for each individual asteroid including speed (x &amp; y), rotation
  * speed for visual effects, score, and other visual effects variables.
  * The data in this class allows the asteroid to move up/down and left/right.
  * Exploded asteroids remain available for one second before they are ready for removal to show the
@@ -26,7 +26,7 @@ public class Asteroid extends Entity {
      * @param y initial vertical position
      * @param velocity vertical displacement per move
      * @param input_radius initial radius, which must not be zero
-     * @param angle original angle, must be >= 0 and <= 360
+     * @param angle original angle, must be {@code >= 0} and {@code <= 360}
      * @param rotationSpeed a rotation rate to make the asteroid spin
      * @throws ArithmeticException if {@code input_radius} is zero
      */
@@ -129,9 +129,9 @@ public class Asteroid extends Entity {
 
     /**
      * Moves and rotates the asteroid unless it has exploded.
-     * The vertical and horizontal positions are updated by {@code speed} and
-     * {@code xSpeed}, respectively, and the angle is updated by
-     * {@code rotationSpeed}.
+     * The vertical and horizontal positions are updated by {@link #speed} and
+     * {@link #xSpeed}, respectively, and the angle is updated by
+     * {@link #rotationSpeed}.
      */
     public void move() {
         if (!exploded) {

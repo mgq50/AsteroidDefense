@@ -51,7 +51,8 @@ public class GamePanel extends JPanel {
 
     /**
      * Creates the gameplay panel, loads its assets, and binds its controls.
-     * Updates do not begin until the panel is made active.
+     * Updates do not begin until the panel is made active through
+     * {@link #setActive(boolean)}.
      *
      * @param onTogglePause action invoked when Escape is released
      * @param onGameOver action invoked when the player loses all lives
@@ -142,7 +143,8 @@ public class GamePanel extends JPanel {
 
     /**
      * Sets the paused state, clears held input, updates the game timer, and
-     * repaints the panel. The spawning schedule is updated by {@link #setActive}.
+     * repaints the panel. The spawning schedule is updated by
+     * {@link #setActive(boolean)}.
      *
      * @param paused whether gameplay updates should be paused
      */
@@ -154,7 +156,8 @@ public class GamePanel extends JPanel {
     }
 
     /**
-     * Resets the player, projectiles, and asteroid container for a new round.
+     * Resets the {@link Player}, {@link Projectile projectiles}, and
+     * {@link AsteroidContainer} for a new round.
      * The panel remains inactive until {@link #setActive(boolean)} is called.
      */
     public void startNewGame() {

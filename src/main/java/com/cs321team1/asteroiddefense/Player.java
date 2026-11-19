@@ -1,6 +1,6 @@
 package com.cs321team1.asteroiddefense;
 
-/** Holds the player's lives, score, and spaceship. */
+/** Holds the player's lives, score, and {@link Spaceship}. */
 public class Player {
 
     private int lives;
@@ -58,7 +58,7 @@ public class Player {
     }
 
     /**
-     * Attempts to create a projectile using the spaceship's firing cool-down.
+     * Attempts to create a projectile through {@link Spaceship#shootProjectile()}.
      *
      * @return the new projectile, or {@code null} while the ship is on cool-down
      */

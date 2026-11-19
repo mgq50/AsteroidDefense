@@ -3,8 +3,9 @@ package com.cs321team1.asteroiddefense;
 import java.util.ArrayList;
 
 /**
- * A projectile fired by a spaceship. It moves vertically and can detect
- * circular overlap with asteroids, while the game manages its lifetime and hits.
+ * A projectile fired by a {@link Spaceship}. It moves vertically and can detect
+ * circular overlap with {@link Asteroid asteroids}, while the game manages its
+ * lifetime and hits.
  */
 public class Projectile extends Entity {
 
