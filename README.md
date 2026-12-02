@@ -29,7 +29,9 @@ and D to move the spaceship and the spacebar to shoot projectiles.
 
 3. The game will continue until the player loses all their lives. The score will
 be displayed on the screen, and the player can try to beat their high score by 
-clicking New Game or check the current leaderboard by clicking Leaderboard.
+clicking New Game or check the current leaderboard by clicking Leaderboard. To 
+reset the leaderboard, restart the program and select "Reset Leaderboard" button
+and confirm the reset in the dialog box.
 
 ## Opening javadocs
 To open the javadocs, navigate to the `target/reports/apidocs` folder and 
