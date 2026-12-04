@@ -1,0 +1,44 @@
+-J-Duser.language=
+-J-Duser.country=
+@options
+@packages
+--no-fonts
+-encoding
+'UTF-8'
+-protected
+--release
+25
+-sourcepath
+'/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/src/main/java'
+-author
+-bottom
+'Copyright &#169; 1980. All rights reserved.'
+-charset
+'UTF-8'
+-d
+'/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs'
+-docencoding
+'UTF-8'
+-doctitle
+'AsteroidDefense 1.0-SNAPSHOT API'
+-notimestamp
+-use
+-version
+-windowtitle
+'AsteroidDefense 1.0-SNAPSHOT API'
+com.cs321team1.asteroiddefense
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/src/main/java = 1796240302000
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/tag-search-index.js = 1796241288595
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/overview-tree.html = 1796241288585
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/module-search-index.js = 1796241288594
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/index.html = 1796241288604
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/package-search-index.js = 1796241288595
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/serialized-form.html = 1796241288570
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/index-all.html = 1796241288603
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/allpackages-index.html = 1796241288594
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/member-search-index.js = 1796241288595
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/help-doc.html = 1796241288605
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/element-list = 1796241288554
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/search.html = 1796241288604
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/allclasses-index.html = 1796241288593
+/Users/mboyer/Documents/Developer/School/UAH/CS 321/CS321-Project/target/reports/apidocs/type-search-index.js = 1796241288595
