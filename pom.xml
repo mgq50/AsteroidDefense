@@ -13,7 +13,6 @@
         <maven.compiler.release>25</maven.compiler.release>
         <exec.mainClass>com.cs321team1.asteroiddefense.PlayGame</exec.mainClass>
     </properties>
-
     <build>
         <plugins>
             <plugin>
